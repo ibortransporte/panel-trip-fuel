@@ -225,6 +225,11 @@ export type LiberacaoArla =
 // the bot's reasons to wait or to leave an ARLA to the operator
 export const MOTIVO_ARLA_LABELS: Record<string, string> = {
   diesel_pendente: 'Aguardando o diesel da mesma parada ser vinculado',
+  sem_viagem_diesel:
+    'O diesel da mesma parada está vinculado, mas a viagem dele não foi encontrada',
+  sem_viagem_periodo: 'Nenhuma viagem da placa começou antes do abastecimento',
+  litros_acima: 'ARLA acima de 100 L: conferir',
+  // regra anterior do bot; some das pendentes na primeira execução nova
   sem_diesel_mesma_parada: 'Nenhum diesel com o mesmo odômetro',
   odometro_menor: 'Odômetro menor que o do último abastecimento vinculado',
   varios_arla: 'Mais de um ARLA no mesmo odômetro (venda duplicada?)',
