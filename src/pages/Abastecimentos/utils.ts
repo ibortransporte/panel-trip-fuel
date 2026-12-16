@@ -94,7 +94,7 @@ export const LIBERACAO_COLORS: Record<LiberacaoStatus, Cor> = {
  * Whether the bot writes to the legacy system (BOT_DRY_RUN in the bot's
  * compose). The panel cannot read it: switch it by hand with the bot.
  */
-export const MODO_OBSERVACAO = true;
+export const MODO_OBSERVACAO = false;
 
 /**
  * Written, but the bot's check after the run found it changed in the legacy
