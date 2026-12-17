@@ -31,8 +31,10 @@ import {
   LIBERACAO_COLORS,
   LIBERACAO_LABELS,
   LiberacaoStatus,
+  liberacaoDeExcecao,
+  liberacaoEncerrada,
   MODO_OBSERVACAO,
-  podeLiberar,
+  MOTIVOS_LIBERAVEIS,
   POLL_MS,
   ultimos7Dias,
   Vinculo,
@@ -110,7 +112,7 @@ function Diesel({ abas }: { abas: ReactNode }) {
 
   const [searchString, setSearchString] = useState('');
   const [searchOrder, setSearchOrder] = useState<'asc' | 'desc'>('desc');
-  const [filtro, setFiltro] = useState<Filtro>('para_liberar');
+  const [filtro, setFiltro] = useState<Filtro>('excecoes');
 
   const contagem = useMemo(
     () =>
@@ -176,7 +178,7 @@ function Diesel({ abas }: { abas: ReactNode }) {
               {alertas > 0 && (
                 <Typography sx={{ color: theme.palette.error.main }}>
                   {alertas} vínculo(s) gravado(s) pelo bot mudaram no sistema
-                  legado. Veja em Liberados.
+                  legado. Veja em Lançados pelo bot.
                 </Typography>
               )}
               <SegmentedTabs
@@ -335,6 +337,13 @@ function VinculoRow({
               {DECISAO_LABELS[decisao]}
             </Chip>
           )}
+          {decisao === 'excecao' &&
+            comparacao === 'pendente' &&
+            !MOTIVOS_LIBERAVEIS.includes(vinculo.motivo ?? '') && (
+              <Chip dense color={theme.palette.info.main}>
+                Resolver na tela
+              </Chip>
+            )}
           {/* how the bot did, once the operator linked it */}
           {comparacao !== 'pendente' && (
             <Chip
@@ -360,13 +369,18 @@ function noFiltro(
 ): boolean {
   const liberacao = liberacoes.get(vinculo.viagem_abastecimento_id);
   switch (filtro) {
-    case 'para_liberar':
-      return podeLiberar(vinculo, liberacao);
-    // what is still for the operator, as trip_fuel.view_excecoes
+    // what is still for the operator, as trip_fuel.view_excecoes, unless it
+    // was released and the bot has not given up on it
     case 'excecoes':
-      return vinculo.decisao === 'excecao' && vinculo.comparacao === 'pendente';
-    case 'liberados':
-      return !!liberacao;
+      return (
+        vinculo.decisao === 'excecao' &&
+        vinculo.comparacao === 'pendente' &&
+        (!liberacao || liberacaoEncerrada(liberacao))
+      );
+    case 'lancados':
+      return !!liberacao && !liberacaoDeExcecao(liberacao);
+    case 'excecoes_liberadas':
+      return liberacaoDeExcecao(liberacao);
     case 'todos':
       return true;
   }

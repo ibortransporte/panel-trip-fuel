@@ -39,15 +39,17 @@ query GetVinculosAbastecimento($desde: datetime!) {
     status_legado
     id_abaposto_legado
     comparacao
+    opcoes
   }
 }
 
 # ----------------------------------------------------------------------
 
-# the links someone released to the bot (frota-automacao-api/sql/
-# vinculo_liberado.sql): the bot writes to the legacy system only these, and
-# only while its decision is the same fueling. Asked for by the forecasts on
-# the screen
+# the links released to the bot (frota-automacao-api/sql/vinculo_liberado.sql
+# and automatico.sql): by the bot itself (origem 'automatico'), or by someone
+# here ('manual', or 'excecao' for an exception). The bot writes to the legacy
+# system only these, after checking its decision again. Asked for by the
+# forecasts on the screen
 query GetLiberacoes($ids: [Int!]!) {
   trip_fuel_vinculo_liberado(
     where: { viagem_abastecimento_id: { _in: $ids } }
@@ -60,6 +62,8 @@ query GetLiberacoes($ids: [Int!]!) {
     erro
     processado_em
     lancamento_id
+    origem
+    justificativa
   }
 }
 
@@ -113,7 +117,7 @@ query GetVinculosArla($desde: datetime!) {
 
 # ----------------------------------------------------------------------
 
-# the ARLA someone released to the bot: it writes only these
+# the ARLA released to the bot (by itself or by someone): it writes only these
 query GetLiberacoesArla($ids: [Int!]!) {
   trip_fuel_arla_liberado(where: { id_abaposto: { _in: $ids } }) {
     id_abaposto
@@ -123,6 +127,7 @@ query GetLiberacoesArla($ids: [Int!]!) {
     erro
     processado_em
     plano
+    origem
   }
 }
 

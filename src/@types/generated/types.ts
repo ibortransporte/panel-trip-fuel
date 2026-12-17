@@ -36381,6 +36381,8 @@ export type Datetimeoffset_Mssql_Comparison_Exp = {
 /** Table that holds deleted rows from other tables. This is for synchronization in other devices. */
 export type Deleted_Row = {
   __typename?: 'deleted_row';
+  /** Only this driver's app must drop the row (it moved to another driver). NULL = every app. */
+  codmoto: Maybe<Scalars['String']['output']>;
   created_at: Scalars['timestamptz']['output'];
   id: Scalars['bigint']['output'];
   row_uuid: Scalars['uuid']['output'];
@@ -36428,6 +36430,7 @@ export type Deleted_Row_Bool_Exp = {
   _and?: InputMaybe<Array<Deleted_Row_Bool_Exp>>;
   _not?: InputMaybe<Deleted_Row_Bool_Exp>;
   _or?: InputMaybe<Array<Deleted_Row_Bool_Exp>>;
+  codmoto?: InputMaybe<String_Comparison_Exp>;
   created_at?: InputMaybe<Timestamptz_Comparison_Exp>;
   id?: InputMaybe<Bigint_Comparison_Exp>;
   row_uuid?: InputMaybe<Uuid_Comparison_Exp>;
@@ -36447,6 +36450,8 @@ export type Deleted_Row_Inc_Input = {
 
 /** input type for inserting data into table "deleted_row" */
 export type Deleted_Row_Insert_Input = {
+  /** Only this driver's app must drop the row (it moved to another driver). NULL = every app. */
+  codmoto?: InputMaybe<Scalars['String']['input']>;
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
   id?: InputMaybe<Scalars['bigint']['input']>;
   row_uuid?: InputMaybe<Scalars['uuid']['input']>;
@@ -36456,6 +36461,8 @@ export type Deleted_Row_Insert_Input = {
 /** aggregate max on columns */
 export type Deleted_Row_Max_Fields = {
   __typename?: 'deleted_row_max_fields';
+  /** Only this driver's app must drop the row (it moved to another driver). NULL = every app. */
+  codmoto: Maybe<Scalars['String']['output']>;
   created_at: Maybe<Scalars['timestamptz']['output']>;
   id: Maybe<Scalars['bigint']['output']>;
   row_uuid: Maybe<Scalars['uuid']['output']>;
@@ -36465,6 +36472,8 @@ export type Deleted_Row_Max_Fields = {
 /** aggregate min on columns */
 export type Deleted_Row_Min_Fields = {
   __typename?: 'deleted_row_min_fields';
+  /** Only this driver's app must drop the row (it moved to another driver). NULL = every app. */
+  codmoto: Maybe<Scalars['String']['output']>;
   created_at: Maybe<Scalars['timestamptz']['output']>;
   id: Maybe<Scalars['bigint']['output']>;
   row_uuid: Maybe<Scalars['uuid']['output']>;
@@ -36489,6 +36498,7 @@ export type Deleted_Row_On_Conflict = {
 
 /** Ordering options when selecting data from "deleted_row". */
 export type Deleted_Row_Order_By = {
+  codmoto?: InputMaybe<Order_By>;
   created_at?: InputMaybe<Order_By>;
   id?: InputMaybe<Order_By>;
   row_uuid?: InputMaybe<Order_By>;
@@ -36503,6 +36513,8 @@ export type Deleted_Row_Pk_Columns_Input = {
 /** select columns of table "deleted_row" */
 export enum Deleted_Row_Select_Column {
   /** column name */
+  Codmoto = 'codmoto',
+  /** column name */
   CreatedAt = 'created_at',
   /** column name */
   Id = 'id',
@@ -36514,6 +36526,8 @@ export enum Deleted_Row_Select_Column {
 
 /** input type for updating data in table "deleted_row" */
 export type Deleted_Row_Set_Input = {
+  /** Only this driver's app must drop the row (it moved to another driver). NULL = every app. */
+  codmoto?: InputMaybe<Scalars['String']['input']>;
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
   id?: InputMaybe<Scalars['bigint']['input']>;
   row_uuid?: InputMaybe<Scalars['uuid']['input']>;
@@ -36548,6 +36562,8 @@ export type Deleted_Row_Stream_Cursor_Input = {
 
 /** Initial value of the column from where the streaming should start */
 export type Deleted_Row_Stream_Cursor_Value_Input = {
+  /** Only this driver's app must drop the row (it moved to another driver). NULL = every app. */
+  codmoto?: InputMaybe<Scalars['String']['input']>;
   created_at?: InputMaybe<Scalars['timestamptz']['input']>;
   id?: InputMaybe<Scalars['bigint']['input']>;
   row_uuid?: InputMaybe<Scalars['uuid']['input']>;
@@ -36562,6 +36578,8 @@ export type Deleted_Row_Sum_Fields = {
 
 /** update columns of table "deleted_row" */
 export enum Deleted_Row_Update_Column {
+  /** column name */
+  Codmoto = 'codmoto',
   /** column name */
   CreatedAt = 'created_at',
   /** column name */
@@ -36669,6 +36687,10 @@ export type Delivery = {
   recognized_third_weight: Maybe<Scalars['Int']['output']>;
   recognized_weighing_at: Maybe<Scalars['timestamptz']['output']>;
   status: Maybe<Scalars['String']['output']>;
+  /** The CT-e (document_number) this one substitutes, from FROTA..conhece.numctrsubstituto (ctrsubstituto = 1). Set by driving-report. NULL = not a substitute. */
+  substitutes_document_number: Maybe<Scalars['String']['output']>;
+  /** Número do transporte (carga) do embarcador, FROTA..conhece.ast. Preenchido pelo canhoto-api. */
+  transport_number: Maybe<Scalars['String']['output']>;
   /** Referente ao DUP_VIAGEM no Protheus */
   trip_id: Scalars['String']['output'];
   updated_at: Scalars['timestamptz']['output'];
@@ -36916,6 +36938,8 @@ export type Delivery_Bool_Exp = {
   recognized_third_weight?: InputMaybe<Int_Comparison_Exp>;
   recognized_weighing_at?: InputMaybe<Timestamptz_Comparison_Exp>;
   status?: InputMaybe<String_Comparison_Exp>;
+  substitutes_document_number?: InputMaybe<String_Comparison_Exp>;
+  transport_number?: InputMaybe<String_Comparison_Exp>;
   trip_id?: InputMaybe<String_Comparison_Exp>;
   updated_at?: InputMaybe<Timestamptz_Comparison_Exp>;
   user?: InputMaybe<User_Bool_Exp>;
@@ -36939,12 +36963,14 @@ export type Delivery_Grouped = {
   document_number: Maybe<Scalars['String']['output']>;
   driver_name: Maybe<Scalars['String']['output']>;
   invoice_issued_at: Maybe<Scalars['date']['output']>;
+  invoice_number: Maybe<Scalars['String']['output']>;
   is_weight_receipt: Maybe<Scalars['Boolean']['output']>;
   latest_marked_as_delivered_at: Maybe<Scalars['timestamptz']['output']>;
   recognized_is_metalic: Maybe<Scalars['Boolean']['output']>;
   search_text: Maybe<Scalars['String']['output']>;
   status: Maybe<Scalars['String']['output']>;
   total_count: Maybe<Scalars['bigint']['output']>;
+  transport_number: Maybe<Scalars['String']['output']>;
   /** An object relationship */
   user: Maybe<User>;
 };
@@ -36994,12 +37020,14 @@ export type Delivery_Grouped_Bool_Exp = {
   document_number?: InputMaybe<String_Comparison_Exp>;
   driver_name?: InputMaybe<String_Comparison_Exp>;
   invoice_issued_at?: InputMaybe<Date_Comparison_Exp>;
+  invoice_number?: InputMaybe<String_Comparison_Exp>;
   is_weight_receipt?: InputMaybe<Boolean_Comparison_Exp>;
   latest_marked_as_delivered_at?: InputMaybe<Timestamptz_Comparison_Exp>;
   recognized_is_metalic?: InputMaybe<Boolean_Comparison_Exp>;
   search_text?: InputMaybe<String_Comparison_Exp>;
   status?: InputMaybe<String_Comparison_Exp>;
   total_count?: InputMaybe<Bigint_Comparison_Exp>;
+  transport_number?: InputMaybe<String_Comparison_Exp>;
   user?: InputMaybe<User_Bool_Exp>;
 };
 
@@ -37010,10 +37038,12 @@ export type Delivery_Grouped_Max_Fields = {
   document_number: Maybe<Scalars['String']['output']>;
   driver_name: Maybe<Scalars['String']['output']>;
   invoice_issued_at: Maybe<Scalars['date']['output']>;
+  invoice_number: Maybe<Scalars['String']['output']>;
   latest_marked_as_delivered_at: Maybe<Scalars['timestamptz']['output']>;
   search_text: Maybe<Scalars['String']['output']>;
   status: Maybe<Scalars['String']['output']>;
   total_count: Maybe<Scalars['bigint']['output']>;
+  transport_number: Maybe<Scalars['String']['output']>;
 };
 
 /** aggregate min on columns */
@@ -37023,10 +37053,12 @@ export type Delivery_Grouped_Min_Fields = {
   document_number: Maybe<Scalars['String']['output']>;
   driver_name: Maybe<Scalars['String']['output']>;
   invoice_issued_at: Maybe<Scalars['date']['output']>;
+  invoice_number: Maybe<Scalars['String']['output']>;
   latest_marked_as_delivered_at: Maybe<Scalars['timestamptz']['output']>;
   search_text: Maybe<Scalars['String']['output']>;
   status: Maybe<Scalars['String']['output']>;
   total_count: Maybe<Scalars['bigint']['output']>;
+  transport_number: Maybe<Scalars['String']['output']>;
 };
 
 /** Ordering options when selecting data from "delivery_grouped". */
@@ -37035,12 +37067,14 @@ export type Delivery_Grouped_Order_By = {
   document_number?: InputMaybe<Order_By>;
   driver_name?: InputMaybe<Order_By>;
   invoice_issued_at?: InputMaybe<Order_By>;
+  invoice_number?: InputMaybe<Order_By>;
   is_weight_receipt?: InputMaybe<Order_By>;
   latest_marked_as_delivered_at?: InputMaybe<Order_By>;
   recognized_is_metalic?: InputMaybe<Order_By>;
   search_text?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
   total_count?: InputMaybe<Order_By>;
+  transport_number?: InputMaybe<Order_By>;
   user?: InputMaybe<User_Order_By>;
 };
 
@@ -37055,6 +37089,8 @@ export enum Delivery_Grouped_Select_Column {
   /** column name */
   InvoiceIssuedAt = 'invoice_issued_at',
   /** column name */
+  InvoiceNumber = 'invoice_number',
+  /** column name */
   IsWeightReceipt = 'is_weight_receipt',
   /** column name */
   LatestMarkedAsDeliveredAt = 'latest_marked_as_delivered_at',
@@ -37065,7 +37101,9 @@ export enum Delivery_Grouped_Select_Column {
   /** column name */
   Status = 'status',
   /** column name */
-  TotalCount = 'total_count'
+  TotalCount = 'total_count',
+  /** column name */
+  TransportNumber = 'transport_number'
 }
 
 /** aggregate stddev on columns */
@@ -37100,12 +37138,14 @@ export type Delivery_Grouped_Stream_Cursor_Value_Input = {
   document_number?: InputMaybe<Scalars['String']['input']>;
   driver_name?: InputMaybe<Scalars['String']['input']>;
   invoice_issued_at?: InputMaybe<Scalars['date']['input']>;
+  invoice_number?: InputMaybe<Scalars['String']['input']>;
   is_weight_receipt?: InputMaybe<Scalars['Boolean']['input']>;
   latest_marked_as_delivered_at?: InputMaybe<Scalars['timestamptz']['input']>;
   recognized_is_metalic?: InputMaybe<Scalars['Boolean']['input']>;
   search_text?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   total_count?: InputMaybe<Scalars['bigint']['input']>;
+  transport_number?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** aggregate sum on columns */
@@ -37212,6 +37252,10 @@ export type Delivery_Insert_Input = {
   recognized_third_mp?: InputMaybe<Scalars['String']['input']>;
   recognized_third_weight?: InputMaybe<Scalars['Int']['input']>;
   recognized_weighing_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** The CT-e (document_number) this one substitutes, from FROTA..conhece.numctrsubstituto (ctrsubstituto = 1). Set by driving-report. NULL = not a substitute. */
+  substitutes_document_number?: InputMaybe<Scalars['String']['input']>;
+  /** Número do transporte (carga) do embarcador, FROTA..conhece.ast. Preenchido pelo canhoto-api. */
+  transport_number?: InputMaybe<Scalars['String']['input']>;
   /** Referente ao DUP_VIAGEM no Protheus */
   trip_id?: InputMaybe<Scalars['String']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -37287,6 +37331,10 @@ export type Delivery_Max_Fields = {
   recognized_third_weight: Maybe<Scalars['Int']['output']>;
   recognized_weighing_at: Maybe<Scalars['timestamptz']['output']>;
   status: Maybe<Scalars['String']['output']>;
+  /** The CT-e (document_number) this one substitutes, from FROTA..conhece.numctrsubstituto (ctrsubstituto = 1). Set by driving-report. NULL = not a substitute. */
+  substitutes_document_number: Maybe<Scalars['String']['output']>;
+  /** Número do transporte (carga) do embarcador, FROTA..conhece.ast. Preenchido pelo canhoto-api. */
+  transport_number: Maybe<Scalars['String']['output']>;
   /** Referente ao DUP_VIAGEM no Protheus */
   trip_id: Maybe<Scalars['String']['output']>;
   updated_at: Maybe<Scalars['timestamptz']['output']>;
@@ -37358,6 +37406,10 @@ export type Delivery_Max_Order_By = {
   recognized_third_weight?: InputMaybe<Order_By>;
   recognized_weighing_at?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
+  /** The CT-e (document_number) this one substitutes, from FROTA..conhece.numctrsubstituto (ctrsubstituto = 1). Set by driving-report. NULL = not a substitute. */
+  substitutes_document_number?: InputMaybe<Order_By>;
+  /** Número do transporte (carga) do embarcador, FROTA..conhece.ast. Preenchido pelo canhoto-api. */
+  transport_number?: InputMaybe<Order_By>;
   /** Referente ao DUP_VIAGEM no Protheus */
   trip_id?: InputMaybe<Order_By>;
   updated_at?: InputMaybe<Order_By>;
@@ -37430,6 +37482,10 @@ export type Delivery_Min_Fields = {
   recognized_third_weight: Maybe<Scalars['Int']['output']>;
   recognized_weighing_at: Maybe<Scalars['timestamptz']['output']>;
   status: Maybe<Scalars['String']['output']>;
+  /** The CT-e (document_number) this one substitutes, from FROTA..conhece.numctrsubstituto (ctrsubstituto = 1). Set by driving-report. NULL = not a substitute. */
+  substitutes_document_number: Maybe<Scalars['String']['output']>;
+  /** Número do transporte (carga) do embarcador, FROTA..conhece.ast. Preenchido pelo canhoto-api. */
+  transport_number: Maybe<Scalars['String']['output']>;
   /** Referente ao DUP_VIAGEM no Protheus */
   trip_id: Maybe<Scalars['String']['output']>;
   updated_at: Maybe<Scalars['timestamptz']['output']>;
@@ -37501,6 +37557,10 @@ export type Delivery_Min_Order_By = {
   recognized_third_weight?: InputMaybe<Order_By>;
   recognized_weighing_at?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
+  /** The CT-e (document_number) this one substitutes, from FROTA..conhece.numctrsubstituto (ctrsubstituto = 1). Set by driving-report. NULL = not a substitute. */
+  substitutes_document_number?: InputMaybe<Order_By>;
+  /** Número do transporte (carga) do embarcador, FROTA..conhece.ast. Preenchido pelo canhoto-api. */
+  transport_number?: InputMaybe<Order_By>;
   /** Referente ao DUP_VIAGEM no Protheus */
   trip_id?: InputMaybe<Order_By>;
   updated_at?: InputMaybe<Order_By>;
@@ -37575,6 +37635,8 @@ export type Delivery_Order_By = {
   recognized_third_weight?: InputMaybe<Order_By>;
   recognized_weighing_at?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
+  substitutes_document_number?: InputMaybe<Order_By>;
+  transport_number?: InputMaybe<Order_By>;
   trip_id?: InputMaybe<Order_By>;
   updated_at?: InputMaybe<Order_By>;
   user?: InputMaybe<User_Order_By>;
@@ -37685,6 +37747,10 @@ export enum Delivery_Select_Column {
   RecognizedWeighingAt = 'recognized_weighing_at',
   /** column name */
   Status = 'status',
+  /** column name */
+  SubstitutesDocumentNumber = 'substitutes_document_number',
+  /** column name */
+  TransportNumber = 'transport_number',
   /** column name */
   TripId = 'trip_id',
   /** column name */
@@ -37829,6 +37895,10 @@ export type Delivery_Set_Input = {
   recognized_third_mp?: InputMaybe<Scalars['String']['input']>;
   recognized_third_weight?: InputMaybe<Scalars['Int']['input']>;
   recognized_weighing_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** The CT-e (document_number) this one substitutes, from FROTA..conhece.numctrsubstituto (ctrsubstituto = 1). Set by driving-report. NULL = not a substitute. */
+  substitutes_document_number?: InputMaybe<Scalars['String']['input']>;
+  /** Número do transporte (carga) do embarcador, FROTA..conhece.ast. Preenchido pelo canhoto-api. */
+  transport_number?: InputMaybe<Scalars['String']['input']>;
   /** Referente ao DUP_VIAGEM no Protheus */
   trip_id?: InputMaybe<Scalars['String']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -38000,6 +38070,10 @@ export type Delivery_Stream_Cursor_Value_Input = {
   recognized_third_weight?: InputMaybe<Scalars['Int']['input']>;
   recognized_weighing_at?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+  /** The CT-e (document_number) this one substitutes, from FROTA..conhece.numctrsubstituto (ctrsubstituto = 1). Set by driving-report. NULL = not a substitute. */
+  substitutes_document_number?: InputMaybe<Scalars['String']['input']>;
+  /** Número do transporte (carga) do embarcador, FROTA..conhece.ast. Preenchido pelo canhoto-api. */
+  transport_number?: InputMaybe<Scalars['String']['input']>;
   /** Referente ao DUP_VIAGEM no Protheus */
   trip_id?: InputMaybe<Scalars['String']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -38131,6 +38205,10 @@ export enum Delivery_Update_Column {
   /** column name */
   RecognizedWeighingAt = 'recognized_weighing_at',
   /** column name */
+  SubstitutesDocumentNumber = 'substitutes_document_number',
+  /** column name */
+  TransportNumber = 'transport_number',
+  /** column name */
   TripId = 'trip_id',
   /** column name */
   UpdatedAt = 'updated_at',
@@ -38252,6 +38330,12 @@ export type Driver = {
   ctps_number: Maybe<Scalars['String']['output']>;
   ctps_series: Maybe<Scalars['String']['output']>;
   ctps_state: Maybe<Scalars['String']['output']>;
+  /** Home city as RM spells it (PPESSOA.CIDADE, trimmed). The diária pays a driver working in this city lunch and dinner, no pernoite. NULL = RM has no city. */
+  domicile_city: Maybe<Scalars['String']['output']>;
+  /** trip.city_area the domicile resolves to (state + name without accents/punctuation). NULL when RM has no city or it matches no city_area. */
+  domicile_city_area_uuid: Maybe<Scalars['uuid']['output']>;
+  /** UF of domicile_city (PPESSOA.ESTADO). */
+  domicile_state: Maybe<Scalars['String']['output']>;
   /** An array relationship */
   driver_employment_periods: Array<Fleet_Driver_Employment_Period>;
   /** An aggregate relationship */
@@ -38376,6 +38460,9 @@ export type Driver_Bool_Exp = {
   ctps_number?: InputMaybe<String_Comparison_Exp>;
   ctps_series?: InputMaybe<String_Comparison_Exp>;
   ctps_state?: InputMaybe<String_Comparison_Exp>;
+  domicile_city?: InputMaybe<String_Comparison_Exp>;
+  domicile_city_area_uuid?: InputMaybe<Uuid_Comparison_Exp>;
+  domicile_state?: InputMaybe<String_Comparison_Exp>;
   driver_employment_periods?: InputMaybe<Fleet_Driver_Employment_Period_Bool_Exp>;
   driver_employment_periods_aggregate?: InputMaybe<Fleet_Driver_Employment_Period_Aggregate_Bool_Exp>;
   employment_ended_on?: InputMaybe<Date_Comparison_Exp>;
@@ -38398,7 +38485,7 @@ export enum Driver_Constraint {
   DriverPkey = 'driver_pkey'
 }
 
-/** Driver app (3.0.16+) source for deliveries: every row of the driver, delivered or not, with marked_as_delivered_at and cancelled_at. Old apps read public.delivery. */
+/** Driver app (3.0.16+) source for deliveries: every row of the driver, delivered or not, with marked_as_delivered_at and cancelled_at. A substitute CT-e with nothing of its own shows the canhoto of the CT-e it substitutes. Old apps read public.delivery. */
 export type Driver_Delivery = {
   __typename?: 'driver_delivery';
   approved_at: Maybe<Scalars['timestamptz']['output']>;
@@ -38443,6 +38530,7 @@ export type Driver_Delivery = {
   recognized_third_mp: Maybe<Scalars['String']['output']>;
   recognized_third_weight: Maybe<Scalars['Int']['output']>;
   recognized_weighing_at: Maybe<Scalars['timestamptz']['output']>;
+  substitutes_document_number: Maybe<Scalars['String']['output']>;
   trip_id: Maybe<Scalars['String']['output']>;
   updated_at: Maybe<Scalars['timestamptz']['output']>;
   uuid: Maybe<Scalars['uuid']['output']>;
@@ -38540,73 +38628,11 @@ export type Driver_Delivery_Bool_Exp = {
   recognized_third_mp?: InputMaybe<String_Comparison_Exp>;
   recognized_third_weight?: InputMaybe<Int_Comparison_Exp>;
   recognized_weighing_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  substitutes_document_number?: InputMaybe<String_Comparison_Exp>;
   trip_id?: InputMaybe<String_Comparison_Exp>;
   updated_at?: InputMaybe<Timestamptz_Comparison_Exp>;
   uuid?: InputMaybe<Uuid_Comparison_Exp>;
   weight?: InputMaybe<Float8_Comparison_Exp>;
-};
-
-/** input type for incrementing numeric columns in table "driver_delivery" */
-export type Driver_Delivery_Inc_Input = {
-  recognized_first_ipz?: InputMaybe<Scalars['Int']['input']>;
-  recognized_first_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_gross_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_net_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_second_ipz?: InputMaybe<Scalars['Int']['input']>;
-  recognized_second_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_third_ipz?: InputMaybe<Scalars['Int']['input']>;
-  recognized_third_weight?: InputMaybe<Scalars['Int']['input']>;
-  weight?: InputMaybe<Scalars['float8']['input']>;
-};
-
-/** input type for inserting data into table "driver_delivery" */
-export type Driver_Delivery_Insert_Input = {
-  approved_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  approved_by_admin_uuid?: InputMaybe<Scalars['uuid']['input']>;
-  batch_invoice_id?: InputMaybe<Scalars['String']['input']>;
-  cancelled_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  codmoto?: InputMaybe<Scalars['String']['input']>;
-  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  customer_name?: InputMaybe<Scalars['String']['input']>;
-  delivered_at?: InputMaybe<Scalars['String']['input']>;
-  delivery_detected_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  denied_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  document_number?: InputMaybe<Scalars['String']['input']>;
-  invoice_issued_at?: InputMaybe<Scalars['date']['input']>;
-  invoice_number?: InputMaybe<Scalars['String']['input']>;
-  is_weight_receipt?: InputMaybe<Scalars['Boolean']['input']>;
-  license_plate?: InputMaybe<Scalars['String']['input']>;
-  license_plate2?: InputMaybe<Scalars['String']['input']>;
-  license_plate3?: InputMaybe<Scalars['String']['input']>;
-  marked_as_delivered_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  mdfe_number?: InputMaybe<Scalars['String']['input']>;
-  receipt_image_url?: InputMaybe<Scalars['String']['input']>;
-  receipt_invoice_image_url?: InputMaybe<Scalars['String']['input']>;
-  receipt_recognized_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  receipt_recognized_invoice_number?: InputMaybe<Scalars['String']['input']>;
-  receipt_uploaded_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  recognized_brm?: InputMaybe<Scalars['String']['input']>;
-  recognized_by_admin_uuid?: InputMaybe<Scalars['uuid']['input']>;
-  recognized_first_datetime?: InputMaybe<Scalars['timestamptz']['input']>;
-  recognized_first_ipz?: InputMaybe<Scalars['Int']['input']>;
-  recognized_first_mp?: InputMaybe<Scalars['String']['input']>;
-  recognized_first_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_gross_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_license_plate?: InputMaybe<Scalars['String']['input']>;
-  recognized_net_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_second_datetime?: InputMaybe<Scalars['timestamptz']['input']>;
-  recognized_second_ipz?: InputMaybe<Scalars['Int']['input']>;
-  recognized_second_mp?: InputMaybe<Scalars['String']['input']>;
-  recognized_second_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_third_datetime?: InputMaybe<Scalars['timestamptz']['input']>;
-  recognized_third_ipz?: InputMaybe<Scalars['Int']['input']>;
-  recognized_third_mp?: InputMaybe<Scalars['String']['input']>;
-  recognized_third_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_weighing_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  trip_id?: InputMaybe<Scalars['String']['input']>;
-  updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  uuid?: InputMaybe<Scalars['uuid']['input']>;
-  weight?: InputMaybe<Scalars['float8']['input']>;
 };
 
 /** aggregate max on columns */
@@ -38653,6 +38679,7 @@ export type Driver_Delivery_Max_Fields = {
   recognized_third_mp: Maybe<Scalars['String']['output']>;
   recognized_third_weight: Maybe<Scalars['Int']['output']>;
   recognized_weighing_at: Maybe<Scalars['timestamptz']['output']>;
+  substitutes_document_number: Maybe<Scalars['String']['output']>;
   trip_id: Maybe<Scalars['String']['output']>;
   updated_at: Maybe<Scalars['timestamptz']['output']>;
   uuid: Maybe<Scalars['uuid']['output']>;
@@ -38703,19 +38730,11 @@ export type Driver_Delivery_Min_Fields = {
   recognized_third_mp: Maybe<Scalars['String']['output']>;
   recognized_third_weight: Maybe<Scalars['Int']['output']>;
   recognized_weighing_at: Maybe<Scalars['timestamptz']['output']>;
+  substitutes_document_number: Maybe<Scalars['String']['output']>;
   trip_id: Maybe<Scalars['String']['output']>;
   updated_at: Maybe<Scalars['timestamptz']['output']>;
   uuid: Maybe<Scalars['uuid']['output']>;
   weight: Maybe<Scalars['float8']['output']>;
-};
-
-/** response of any mutation on the table "driver_delivery" */
-export type Driver_Delivery_Mutation_Response = {
-  __typename?: 'driver_delivery_mutation_response';
-  /** number of rows affected by the mutation */
-  affected_rows: Scalars['Int']['output'];
-  /** data from the rows affected by the mutation */
-  returning: Array<Driver_Delivery>;
 };
 
 /** Ordering options when selecting data from "driver_delivery". */
@@ -38762,6 +38781,7 @@ export type Driver_Delivery_Order_By = {
   recognized_third_mp?: InputMaybe<Order_By>;
   recognized_third_weight?: InputMaybe<Order_By>;
   recognized_weighing_at?: InputMaybe<Order_By>;
+  substitutes_document_number?: InputMaybe<Order_By>;
   trip_id?: InputMaybe<Order_By>;
   updated_at?: InputMaybe<Order_By>;
   uuid?: InputMaybe<Order_By>;
@@ -38855,6 +38875,8 @@ export enum Driver_Delivery_Select_Column {
   /** column name */
   RecognizedWeighingAt = 'recognized_weighing_at',
   /** column name */
+  SubstitutesDocumentNumber = 'substitutes_document_number',
+  /** column name */
   TripId = 'trip_id',
   /** column name */
   UpdatedAt = 'updated_at',
@@ -38863,56 +38885,6 @@ export enum Driver_Delivery_Select_Column {
   /** column name */
   Weight = 'weight'
 }
-
-/** input type for updating data in table "driver_delivery" */
-export type Driver_Delivery_Set_Input = {
-  approved_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  approved_by_admin_uuid?: InputMaybe<Scalars['uuid']['input']>;
-  batch_invoice_id?: InputMaybe<Scalars['String']['input']>;
-  cancelled_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  codmoto?: InputMaybe<Scalars['String']['input']>;
-  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  customer_name?: InputMaybe<Scalars['String']['input']>;
-  delivered_at?: InputMaybe<Scalars['String']['input']>;
-  delivery_detected_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  denied_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  document_number?: InputMaybe<Scalars['String']['input']>;
-  invoice_issued_at?: InputMaybe<Scalars['date']['input']>;
-  invoice_number?: InputMaybe<Scalars['String']['input']>;
-  is_weight_receipt?: InputMaybe<Scalars['Boolean']['input']>;
-  license_plate?: InputMaybe<Scalars['String']['input']>;
-  license_plate2?: InputMaybe<Scalars['String']['input']>;
-  license_plate3?: InputMaybe<Scalars['String']['input']>;
-  marked_as_delivered_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  mdfe_number?: InputMaybe<Scalars['String']['input']>;
-  receipt_image_url?: InputMaybe<Scalars['String']['input']>;
-  receipt_invoice_image_url?: InputMaybe<Scalars['String']['input']>;
-  receipt_recognized_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  receipt_recognized_invoice_number?: InputMaybe<Scalars['String']['input']>;
-  receipt_uploaded_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  recognized_brm?: InputMaybe<Scalars['String']['input']>;
-  recognized_by_admin_uuid?: InputMaybe<Scalars['uuid']['input']>;
-  recognized_first_datetime?: InputMaybe<Scalars['timestamptz']['input']>;
-  recognized_first_ipz?: InputMaybe<Scalars['Int']['input']>;
-  recognized_first_mp?: InputMaybe<Scalars['String']['input']>;
-  recognized_first_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_gross_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_license_plate?: InputMaybe<Scalars['String']['input']>;
-  recognized_net_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_second_datetime?: InputMaybe<Scalars['timestamptz']['input']>;
-  recognized_second_ipz?: InputMaybe<Scalars['Int']['input']>;
-  recognized_second_mp?: InputMaybe<Scalars['String']['input']>;
-  recognized_second_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_third_datetime?: InputMaybe<Scalars['timestamptz']['input']>;
-  recognized_third_ipz?: InputMaybe<Scalars['Int']['input']>;
-  recognized_third_mp?: InputMaybe<Scalars['String']['input']>;
-  recognized_third_weight?: InputMaybe<Scalars['Int']['input']>;
-  recognized_weighing_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  trip_id?: InputMaybe<Scalars['String']['input']>;
-  updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
-  uuid?: InputMaybe<Scalars['uuid']['input']>;
-  weight?: InputMaybe<Scalars['float8']['input']>;
-};
 
 /** aggregate stddev on columns */
 export type Driver_Delivery_Stddev_Fields = {
@@ -39008,6 +38980,7 @@ export type Driver_Delivery_Stream_Cursor_Value_Input = {
   recognized_third_mp?: InputMaybe<Scalars['String']['input']>;
   recognized_third_weight?: InputMaybe<Scalars['Int']['input']>;
   recognized_weighing_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  substitutes_document_number?: InputMaybe<Scalars['String']['input']>;
   trip_id?: InputMaybe<Scalars['String']['input']>;
   updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
   uuid?: InputMaybe<Scalars['uuid']['input']>;
@@ -39026,15 +38999,6 @@ export type Driver_Delivery_Sum_Fields = {
   recognized_third_ipz: Maybe<Scalars['Int']['output']>;
   recognized_third_weight: Maybe<Scalars['Int']['output']>;
   weight: Maybe<Scalars['float8']['output']>;
-};
-
-export type Driver_Delivery_Updates = {
-  /** increments the numeric columns with given value of the filtered values */
-  _inc?: InputMaybe<Driver_Delivery_Inc_Input>;
-  /** sets the columns of the filtered rows to the given values */
-  _set?: InputMaybe<Driver_Delivery_Set_Input>;
-  /** filter the rows which have to be updated */
-  where: Driver_Delivery_Bool_Exp;
 };
 
 /** aggregate var_pop on columns */
@@ -39079,6 +39043,360 @@ export type Driver_Delivery_Variance_Fields = {
   weight: Maybe<Scalars['Float']['output']>;
 };
 
+/** Diária (RM event 0132) per driver and day: lunch, dinner and overnight events. Derived data, rewritten by api-go; not part of the timesheet run. */
+export type Driver_Diaria_Day = {
+  __typename?: 'driver_diaria_day';
+  competency_key: Scalars['String']['output'];
+  computed_at: Scalars['timestamptz']['output'];
+  day: Scalars['date']['output'];
+  dinner: Scalars['Boolean']['output'];
+  /** An object relationship */
+  driver: Driver;
+  driver_uuid: Scalars['uuid']['output'];
+  end_city: Maybe<Scalars['String']['output']>;
+  /** End of the last journey of the day (the instant end_city refers to). */
+  ended_at: Maybe<Scalars['timestamptz']['output']>;
+  events: Maybe<Scalars['smallint']['output']>;
+  input_hash: Scalars['String']['output'];
+  lunch: Scalars['Boolean']['output'];
+  overnight: Scalars['Boolean']['output'];
+  reason: Scalars['String']['output'];
+  rule_version: Scalars['String']['output'];
+  start_city: Maybe<Scalars['String']['output']>;
+  /** Start of the first journey of the day (the instant start_city refers to). */
+  started_at: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregated selection of "fleet.driver_diaria_day" */
+export type Driver_Diaria_Day_Aggregate = {
+  __typename?: 'driver_diaria_day_aggregate';
+  aggregate: Maybe<Driver_Diaria_Day_Aggregate_Fields>;
+  nodes: Array<Driver_Diaria_Day>;
+};
+
+/** aggregate fields of "fleet.driver_diaria_day" */
+export type Driver_Diaria_Day_Aggregate_Fields = {
+  __typename?: 'driver_diaria_day_aggregate_fields';
+  avg: Maybe<Driver_Diaria_Day_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max: Maybe<Driver_Diaria_Day_Max_Fields>;
+  min: Maybe<Driver_Diaria_Day_Min_Fields>;
+  stddev: Maybe<Driver_Diaria_Day_Stddev_Fields>;
+  stddev_pop: Maybe<Driver_Diaria_Day_Stddev_Pop_Fields>;
+  stddev_samp: Maybe<Driver_Diaria_Day_Stddev_Samp_Fields>;
+  sum: Maybe<Driver_Diaria_Day_Sum_Fields>;
+  var_pop: Maybe<Driver_Diaria_Day_Var_Pop_Fields>;
+  var_samp: Maybe<Driver_Diaria_Day_Var_Samp_Fields>;
+  variance: Maybe<Driver_Diaria_Day_Variance_Fields>;
+};
+
+
+/** aggregate fields of "fleet.driver_diaria_day" */
+export type Driver_Diaria_Day_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Driver_Diaria_Day_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Driver_Diaria_Day_Avg_Fields = {
+  __typename?: 'driver_diaria_day_avg_fields';
+  events: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "fleet.driver_diaria_day". All fields are combined with a logical 'AND'. */
+export type Driver_Diaria_Day_Bool_Exp = {
+  _and?: InputMaybe<Array<Driver_Diaria_Day_Bool_Exp>>;
+  _not?: InputMaybe<Driver_Diaria_Day_Bool_Exp>;
+  _or?: InputMaybe<Array<Driver_Diaria_Day_Bool_Exp>>;
+  competency_key?: InputMaybe<String_Comparison_Exp>;
+  computed_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  day?: InputMaybe<Date_Comparison_Exp>;
+  dinner?: InputMaybe<Boolean_Comparison_Exp>;
+  driver?: InputMaybe<Driver_Bool_Exp>;
+  driver_uuid?: InputMaybe<Uuid_Comparison_Exp>;
+  end_city?: InputMaybe<String_Comparison_Exp>;
+  ended_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  events?: InputMaybe<Smallint_Comparison_Exp>;
+  input_hash?: InputMaybe<String_Comparison_Exp>;
+  lunch?: InputMaybe<Boolean_Comparison_Exp>;
+  overnight?: InputMaybe<Boolean_Comparison_Exp>;
+  reason?: InputMaybe<String_Comparison_Exp>;
+  rule_version?: InputMaybe<String_Comparison_Exp>;
+  start_city?: InputMaybe<String_Comparison_Exp>;
+  started_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "fleet.driver_diaria_day" */
+export enum Driver_Diaria_Day_Constraint {
+  /** unique or primary key constraint on columns "driver_uuid", "day" */
+  DriverDiariaDayPkey = 'driver_diaria_day_pkey'
+}
+
+/** input type for inserting data into table "fleet.driver_diaria_day" */
+export type Driver_Diaria_Day_Insert_Input = {
+  competency_key?: InputMaybe<Scalars['String']['input']>;
+  computed_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  day?: InputMaybe<Scalars['date']['input']>;
+  dinner?: InputMaybe<Scalars['Boolean']['input']>;
+  driver?: InputMaybe<Driver_Obj_Rel_Insert_Input>;
+  driver_uuid?: InputMaybe<Scalars['uuid']['input']>;
+  end_city?: InputMaybe<Scalars['String']['input']>;
+  /** End of the last journey of the day (the instant end_city refers to). */
+  ended_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  input_hash?: InputMaybe<Scalars['String']['input']>;
+  lunch?: InputMaybe<Scalars['Boolean']['input']>;
+  overnight?: InputMaybe<Scalars['Boolean']['input']>;
+  reason?: InputMaybe<Scalars['String']['input']>;
+  rule_version?: InputMaybe<Scalars['String']['input']>;
+  start_city?: InputMaybe<Scalars['String']['input']>;
+  /** Start of the first journey of the day (the instant start_city refers to). */
+  started_at?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Driver_Diaria_Day_Max_Fields = {
+  __typename?: 'driver_diaria_day_max_fields';
+  competency_key: Maybe<Scalars['String']['output']>;
+  computed_at: Maybe<Scalars['timestamptz']['output']>;
+  day: Maybe<Scalars['date']['output']>;
+  driver_uuid: Maybe<Scalars['uuid']['output']>;
+  end_city: Maybe<Scalars['String']['output']>;
+  /** End of the last journey of the day (the instant end_city refers to). */
+  ended_at: Maybe<Scalars['timestamptz']['output']>;
+  events: Maybe<Scalars['smallint']['output']>;
+  input_hash: Maybe<Scalars['String']['output']>;
+  reason: Maybe<Scalars['String']['output']>;
+  rule_version: Maybe<Scalars['String']['output']>;
+  start_city: Maybe<Scalars['String']['output']>;
+  /** Start of the first journey of the day (the instant start_city refers to). */
+  started_at: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Driver_Diaria_Day_Min_Fields = {
+  __typename?: 'driver_diaria_day_min_fields';
+  competency_key: Maybe<Scalars['String']['output']>;
+  computed_at: Maybe<Scalars['timestamptz']['output']>;
+  day: Maybe<Scalars['date']['output']>;
+  driver_uuid: Maybe<Scalars['uuid']['output']>;
+  end_city: Maybe<Scalars['String']['output']>;
+  /** End of the last journey of the day (the instant end_city refers to). */
+  ended_at: Maybe<Scalars['timestamptz']['output']>;
+  events: Maybe<Scalars['smallint']['output']>;
+  input_hash: Maybe<Scalars['String']['output']>;
+  reason: Maybe<Scalars['String']['output']>;
+  rule_version: Maybe<Scalars['String']['output']>;
+  start_city: Maybe<Scalars['String']['output']>;
+  /** Start of the first journey of the day (the instant start_city refers to). */
+  started_at: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "fleet.driver_diaria_day" */
+export type Driver_Diaria_Day_Mutation_Response = {
+  __typename?: 'driver_diaria_day_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Driver_Diaria_Day>;
+};
+
+/** on_conflict condition type for table "fleet.driver_diaria_day" */
+export type Driver_Diaria_Day_On_Conflict = {
+  constraint: Driver_Diaria_Day_Constraint;
+  update_columns?: Array<Driver_Diaria_Day_Update_Column>;
+  where?: InputMaybe<Driver_Diaria_Day_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "fleet.driver_diaria_day". */
+export type Driver_Diaria_Day_Order_By = {
+  competency_key?: InputMaybe<Order_By>;
+  computed_at?: InputMaybe<Order_By>;
+  day?: InputMaybe<Order_By>;
+  dinner?: InputMaybe<Order_By>;
+  driver?: InputMaybe<Driver_Order_By>;
+  driver_uuid?: InputMaybe<Order_By>;
+  end_city?: InputMaybe<Order_By>;
+  ended_at?: InputMaybe<Order_By>;
+  events?: InputMaybe<Order_By>;
+  input_hash?: InputMaybe<Order_By>;
+  lunch?: InputMaybe<Order_By>;
+  overnight?: InputMaybe<Order_By>;
+  reason?: InputMaybe<Order_By>;
+  rule_version?: InputMaybe<Order_By>;
+  start_city?: InputMaybe<Order_By>;
+  started_at?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: fleet.driver_diaria_day */
+export type Driver_Diaria_Day_Pk_Columns_Input = {
+  day: Scalars['date']['input'];
+  driver_uuid: Scalars['uuid']['input'];
+};
+
+/** select columns of table "fleet.driver_diaria_day" */
+export enum Driver_Diaria_Day_Select_Column {
+  /** column name */
+  CompetencyKey = 'competency_key',
+  /** column name */
+  ComputedAt = 'computed_at',
+  /** column name */
+  Day = 'day',
+  /** column name */
+  Dinner = 'dinner',
+  /** column name */
+  DriverUuid = 'driver_uuid',
+  /** column name */
+  EndCity = 'end_city',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Events = 'events',
+  /** column name */
+  InputHash = 'input_hash',
+  /** column name */
+  Lunch = 'lunch',
+  /** column name */
+  Overnight = 'overnight',
+  /** column name */
+  Reason = 'reason',
+  /** column name */
+  RuleVersion = 'rule_version',
+  /** column name */
+  StartCity = 'start_city',
+  /** column name */
+  StartedAt = 'started_at'
+}
+
+/** input type for updating data in table "fleet.driver_diaria_day" */
+export type Driver_Diaria_Day_Set_Input = {
+  competency_key?: InputMaybe<Scalars['String']['input']>;
+  computed_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  day?: InputMaybe<Scalars['date']['input']>;
+  dinner?: InputMaybe<Scalars['Boolean']['input']>;
+  driver_uuid?: InputMaybe<Scalars['uuid']['input']>;
+  end_city?: InputMaybe<Scalars['String']['input']>;
+  /** End of the last journey of the day (the instant end_city refers to). */
+  ended_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  input_hash?: InputMaybe<Scalars['String']['input']>;
+  lunch?: InputMaybe<Scalars['Boolean']['input']>;
+  overnight?: InputMaybe<Scalars['Boolean']['input']>;
+  reason?: InputMaybe<Scalars['String']['input']>;
+  rule_version?: InputMaybe<Scalars['String']['input']>;
+  start_city?: InputMaybe<Scalars['String']['input']>;
+  /** Start of the first journey of the day (the instant start_city refers to). */
+  started_at?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Driver_Diaria_Day_Stddev_Fields = {
+  __typename?: 'driver_diaria_day_stddev_fields';
+  events: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Driver_Diaria_Day_Stddev_Pop_Fields = {
+  __typename?: 'driver_diaria_day_stddev_pop_fields';
+  events: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Driver_Diaria_Day_Stddev_Samp_Fields = {
+  __typename?: 'driver_diaria_day_stddev_samp_fields';
+  events: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "driver_diaria_day" */
+export type Driver_Diaria_Day_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Driver_Diaria_Day_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Driver_Diaria_Day_Stream_Cursor_Value_Input = {
+  competency_key?: InputMaybe<Scalars['String']['input']>;
+  computed_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  day?: InputMaybe<Scalars['date']['input']>;
+  dinner?: InputMaybe<Scalars['Boolean']['input']>;
+  driver_uuid?: InputMaybe<Scalars['uuid']['input']>;
+  end_city?: InputMaybe<Scalars['String']['input']>;
+  /** End of the last journey of the day (the instant end_city refers to). */
+  ended_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  events?: InputMaybe<Scalars['smallint']['input']>;
+  input_hash?: InputMaybe<Scalars['String']['input']>;
+  lunch?: InputMaybe<Scalars['Boolean']['input']>;
+  overnight?: InputMaybe<Scalars['Boolean']['input']>;
+  reason?: InputMaybe<Scalars['String']['input']>;
+  rule_version?: InputMaybe<Scalars['String']['input']>;
+  start_city?: InputMaybe<Scalars['String']['input']>;
+  /** Start of the first journey of the day (the instant start_city refers to). */
+  started_at?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Driver_Diaria_Day_Sum_Fields = {
+  __typename?: 'driver_diaria_day_sum_fields';
+  events: Maybe<Scalars['smallint']['output']>;
+};
+
+/** update columns of table "fleet.driver_diaria_day" */
+export enum Driver_Diaria_Day_Update_Column {
+  /** column name */
+  CompetencyKey = 'competency_key',
+  /** column name */
+  ComputedAt = 'computed_at',
+  /** column name */
+  Day = 'day',
+  /** column name */
+  Dinner = 'dinner',
+  /** column name */
+  DriverUuid = 'driver_uuid',
+  /** column name */
+  EndCity = 'end_city',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  InputHash = 'input_hash',
+  /** column name */
+  Lunch = 'lunch',
+  /** column name */
+  Overnight = 'overnight',
+  /** column name */
+  Reason = 'reason',
+  /** column name */
+  RuleVersion = 'rule_version',
+  /** column name */
+  StartCity = 'start_city',
+  /** column name */
+  StartedAt = 'started_at'
+}
+
+export type Driver_Diaria_Day_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Driver_Diaria_Day_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Driver_Diaria_Day_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Driver_Diaria_Day_Var_Pop_Fields = {
+  __typename?: 'driver_diaria_day_var_pop_fields';
+  events: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Driver_Diaria_Day_Var_Samp_Fields = {
+  __typename?: 'driver_diaria_day_var_samp_fields';
+  events: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Driver_Diaria_Day_Variance_Fields = {
+  __typename?: 'driver_diaria_day_variance_fields';
+  events: Maybe<Scalars['Float']['output']>;
+};
+
 /** input type for inserting data into table "fleet.driver" */
 export type Driver_Insert_Input = {
   avatar_url?: InputMaybe<Scalars['String']['input']>;
@@ -39091,6 +39409,12 @@ export type Driver_Insert_Input = {
   ctps_number?: InputMaybe<Scalars['String']['input']>;
   ctps_series?: InputMaybe<Scalars['String']['input']>;
   ctps_state?: InputMaybe<Scalars['String']['input']>;
+  /** Home city as RM spells it (PPESSOA.CIDADE, trimmed). The diária pays a driver working in this city lunch and dinner, no pernoite. NULL = RM has no city. */
+  domicile_city?: InputMaybe<Scalars['String']['input']>;
+  /** trip.city_area the domicile resolves to (state + name without accents/punctuation). NULL when RM has no city or it matches no city_area. */
+  domicile_city_area_uuid?: InputMaybe<Scalars['uuid']['input']>;
+  /** UF of domicile_city (PPESSOA.ESTADO). */
+  domicile_state?: InputMaybe<Scalars['String']['input']>;
   driver_employment_periods?: InputMaybe<Fleet_Driver_Employment_Period_Arr_Rel_Insert_Input>;
   /** Last day of the driver's final RM contract. A blank day after this date is not missing evidence. */
   employment_ended_on?: InputMaybe<Scalars['date']['input']>;
@@ -39120,6 +39444,12 @@ export type Driver_Max_Fields = {
   ctps_number: Maybe<Scalars['String']['output']>;
   ctps_series: Maybe<Scalars['String']['output']>;
   ctps_state: Maybe<Scalars['String']['output']>;
+  /** Home city as RM spells it (PPESSOA.CIDADE, trimmed). The diária pays a driver working in this city lunch and dinner, no pernoite. NULL = RM has no city. */
+  domicile_city: Maybe<Scalars['String']['output']>;
+  /** trip.city_area the domicile resolves to (state + name without accents/punctuation). NULL when RM has no city or it matches no city_area. */
+  domicile_city_area_uuid: Maybe<Scalars['uuid']['output']>;
+  /** UF of domicile_city (PPESSOA.ESTADO). */
+  domicile_state: Maybe<Scalars['String']['output']>;
   /** Last day of the driver's final RM contract. A blank day after this date is not missing evidence. */
   employment_ended_on: Maybe<Scalars['date']['output']>;
   /** clt = has a CORPORERM contract and therefore receives absences from the RM import. carreteiro = SGIBOR situacaoMotoristaId 2, never present in RM. NULL = not yet classified. */
@@ -39146,6 +39476,12 @@ export type Driver_Max_Order_By = {
   ctps_number?: InputMaybe<Order_By>;
   ctps_series?: InputMaybe<Order_By>;
   ctps_state?: InputMaybe<Order_By>;
+  /** Home city as RM spells it (PPESSOA.CIDADE, trimmed). The diária pays a driver working in this city lunch and dinner, no pernoite. NULL = RM has no city. */
+  domicile_city?: InputMaybe<Order_By>;
+  /** trip.city_area the domicile resolves to (state + name without accents/punctuation). NULL when RM has no city or it matches no city_area. */
+  domicile_city_area_uuid?: InputMaybe<Order_By>;
+  /** UF of domicile_city (PPESSOA.ESTADO). */
+  domicile_state?: InputMaybe<Order_By>;
   /** Last day of the driver's final RM contract. A blank day after this date is not missing evidence. */
   employment_ended_on?: InputMaybe<Order_By>;
   /** clt = has a CORPORERM contract and therefore receives absences from the RM import. carreteiro = SGIBOR situacaoMotoristaId 2, never present in RM. NULL = not yet classified. */
@@ -39173,6 +39509,12 @@ export type Driver_Min_Fields = {
   ctps_number: Maybe<Scalars['String']['output']>;
   ctps_series: Maybe<Scalars['String']['output']>;
   ctps_state: Maybe<Scalars['String']['output']>;
+  /** Home city as RM spells it (PPESSOA.CIDADE, trimmed). The diária pays a driver working in this city lunch and dinner, no pernoite. NULL = RM has no city. */
+  domicile_city: Maybe<Scalars['String']['output']>;
+  /** trip.city_area the domicile resolves to (state + name without accents/punctuation). NULL when RM has no city or it matches no city_area. */
+  domicile_city_area_uuid: Maybe<Scalars['uuid']['output']>;
+  /** UF of domicile_city (PPESSOA.ESTADO). */
+  domicile_state: Maybe<Scalars['String']['output']>;
   /** Last day of the driver's final RM contract. A blank day after this date is not missing evidence. */
   employment_ended_on: Maybe<Scalars['date']['output']>;
   /** clt = has a CORPORERM contract and therefore receives absences from the RM import. carreteiro = SGIBOR situacaoMotoristaId 2, never present in RM. NULL = not yet classified. */
@@ -39199,6 +39541,12 @@ export type Driver_Min_Order_By = {
   ctps_number?: InputMaybe<Order_By>;
   ctps_series?: InputMaybe<Order_By>;
   ctps_state?: InputMaybe<Order_By>;
+  /** Home city as RM spells it (PPESSOA.CIDADE, trimmed). The diária pays a driver working in this city lunch and dinner, no pernoite. NULL = RM has no city. */
+  domicile_city?: InputMaybe<Order_By>;
+  /** trip.city_area the domicile resolves to (state + name without accents/punctuation). NULL when RM has no city or it matches no city_area. */
+  domicile_city_area_uuid?: InputMaybe<Order_By>;
+  /** UF of domicile_city (PPESSOA.ESTADO). */
+  domicile_state?: InputMaybe<Order_By>;
   /** Last day of the driver's final RM contract. A blank day after this date is not missing evidence. */
   employment_ended_on?: InputMaybe<Order_By>;
   /** clt = has a CORPORERM contract and therefore receives absences from the RM import. carreteiro = SGIBOR situacaoMotoristaId 2, never present in RM. NULL = not yet classified. */
@@ -39248,6 +39596,9 @@ export type Driver_Order_By = {
   ctps_number?: InputMaybe<Order_By>;
   ctps_series?: InputMaybe<Order_By>;
   ctps_state?: InputMaybe<Order_By>;
+  domicile_city?: InputMaybe<Order_By>;
+  domicile_city_area_uuid?: InputMaybe<Order_By>;
+  domicile_state?: InputMaybe<Order_By>;
   driver_employment_periods_aggregate?: InputMaybe<Fleet_Driver_Employment_Period_Aggregate_Order_By>;
   employment_ended_on?: InputMaybe<Order_By>;
   employment_type?: InputMaybe<Order_By>;
@@ -39292,6 +39643,12 @@ export enum Driver_Select_Column {
   /** column name */
   CtpsState = 'ctps_state',
   /** column name */
+  DomicileCity = 'domicile_city',
+  /** column name */
+  DomicileCityAreaUuid = 'domicile_city_area_uuid',
+  /** column name */
+  DomicileState = 'domicile_state',
+  /** column name */
   EmploymentEndedOn = 'employment_ended_on',
   /** column name */
   EmploymentType = 'employment_type',
@@ -39324,6 +39681,12 @@ export type Driver_Set_Input = {
   ctps_number?: InputMaybe<Scalars['String']['input']>;
   ctps_series?: InputMaybe<Scalars['String']['input']>;
   ctps_state?: InputMaybe<Scalars['String']['input']>;
+  /** Home city as RM spells it (PPESSOA.CIDADE, trimmed). The diária pays a driver working in this city lunch and dinner, no pernoite. NULL = RM has no city. */
+  domicile_city?: InputMaybe<Scalars['String']['input']>;
+  /** trip.city_area the domicile resolves to (state + name without accents/punctuation). NULL when RM has no city or it matches no city_area. */
+  domicile_city_area_uuid?: InputMaybe<Scalars['uuid']['input']>;
+  /** UF of domicile_city (PPESSOA.ESTADO). */
+  domicile_state?: InputMaybe<Scalars['String']['input']>;
   /** Last day of the driver's final RM contract. A blank day after this date is not missing evidence. */
   employment_ended_on?: InputMaybe<Scalars['date']['input']>;
   /** clt = has a CORPORERM contract and therefore receives absences from the RM import. carreteiro = SGIBOR situacaoMotoristaId 2, never present in RM. NULL = not yet classified. */
@@ -39358,6 +39721,12 @@ export type Driver_Stream_Cursor_Value_Input = {
   ctps_number?: InputMaybe<Scalars['String']['input']>;
   ctps_series?: InputMaybe<Scalars['String']['input']>;
   ctps_state?: InputMaybe<Scalars['String']['input']>;
+  /** Home city as RM spells it (PPESSOA.CIDADE, trimmed). The diária pays a driver working in this city lunch and dinner, no pernoite. NULL = RM has no city. */
+  domicile_city?: InputMaybe<Scalars['String']['input']>;
+  /** trip.city_area the domicile resolves to (state + name without accents/punctuation). NULL when RM has no city or it matches no city_area. */
+  domicile_city_area_uuid?: InputMaybe<Scalars['uuid']['input']>;
+  /** UF of domicile_city (PPESSOA.ESTADO). */
+  domicile_state?: InputMaybe<Scalars['String']['input']>;
   /** Last day of the driver's final RM contract. A blank day after this date is not missing evidence. */
   employment_ended_on?: InputMaybe<Scalars['date']['input']>;
   /** clt = has a CORPORERM contract and therefore receives absences from the RM import. carreteiro = SGIBOR situacaoMotoristaId 2, never present in RM. NULL = not yet classified. */
@@ -39391,6 +39760,12 @@ export enum Driver_Update_Column {
   CtpsSeries = 'ctps_series',
   /** column name */
   CtpsState = 'ctps_state',
+  /** column name */
+  DomicileCity = 'domicile_city',
+  /** column name */
+  DomicileCityAreaUuid = 'domicile_city_area_uuid',
+  /** column name */
+  DomicileState = 'domicile_state',
   /** column name */
   EmploymentEndedOn = 'employment_ended_on',
   /** column name */
@@ -48055,6 +48430,365 @@ export type Fleet_Driver_Employment_Period_Updates = {
   _set?: InputMaybe<Fleet_Driver_Employment_Period_Set_Input>;
   /** filter the rows which have to be updated */
   where: Fleet_Driver_Employment_Period_Bool_Exp;
+};
+
+/** Jornadas cadastradas pelo operador para dias sem rastro (em branco ou picotados). Uma linha ativa substitui o trabalho do rastreador do motorista em [started_at, ended_at). Correção = cancelar e cadastrar outra. */
+export type Fleet_Driver_Manual_Journey = {
+  __typename?: 'fleet_driver_manual_journey';
+  /** Intervalos (refeição/descanso) dentro da jornada, que não contam como trabalho: [{"start": "...-03:00", "end": "...-03:00"}], em ordem, sem sobreposição. [] = sem intervalo. */
+  breaks: Scalars['jsonb']['output'];
+  cancelled_at: Maybe<Scalars['timestamptz']['output']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cancelou; preenchido pelo Hasura. */
+  cancelled_by: Maybe<Scalars['uuid']['output']>;
+  /** An object relationship */
+  cancelled_by_admin: Maybe<Admin>;
+  /** Nome do usuário que cancelou, gravado pelo trigger no momento do cancelamento. */
+  cancelled_by_name: Maybe<Scalars['String']['output']>;
+  created_at: Scalars['timestamptz']['output'];
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cadastrou; preenchido pelo Hasura, nunca enviado pelo painel. */
+  created_by: Scalars['uuid']['output'];
+  /** An object relationship */
+  created_by_admin: Admin;
+  /** Nome do usuário que lançou, gravado pelo trigger a partir de public.admin no momento do lançamento. */
+  created_by_name: Maybe<Scalars['String']['output']>;
+  /** An object relationship */
+  driver: Driver;
+  driver_uuid: Scalars['uuid']['output'];
+  ended_at: Scalars['timestamptz']['output'];
+  /** Observação livre do operador (de onde tirou os horários, ex.: marcações do teclado, diário de bordo). */
+  notes: Maybe<Scalars['String']['output']>;
+  started_at: Scalars['timestamptz']['output'];
+  status: Scalars['String']['output'];
+  uuid: Scalars['uuid']['output'];
+};
+
+
+/** Jornadas cadastradas pelo operador para dias sem rastro (em branco ou picotados). Uma linha ativa substitui o trabalho do rastreador do motorista em [started_at, ended_at). Correção = cancelar e cadastrar outra. */
+export type Fleet_Driver_Manual_JourneyBreaksArgs = {
+  path?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregated selection of "fleet.driver_manual_journey" */
+export type Fleet_Driver_Manual_Journey_Aggregate = {
+  __typename?: 'fleet_driver_manual_journey_aggregate';
+  aggregate: Maybe<Fleet_Driver_Manual_Journey_Aggregate_Fields>;
+  nodes: Array<Fleet_Driver_Manual_Journey>;
+};
+
+/** aggregate fields of "fleet.driver_manual_journey" */
+export type Fleet_Driver_Manual_Journey_Aggregate_Fields = {
+  __typename?: 'fleet_driver_manual_journey_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max: Maybe<Fleet_Driver_Manual_Journey_Max_Fields>;
+  min: Maybe<Fleet_Driver_Manual_Journey_Min_Fields>;
+};
+
+
+/** aggregate fields of "fleet.driver_manual_journey" */
+export type Fleet_Driver_Manual_Journey_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type Fleet_Driver_Manual_Journey_Append_Input = {
+  /** Intervalos (refeição/descanso) dentro da jornada, que não contam como trabalho: [{"start": "...-03:00", "end": "...-03:00"}], em ordem, sem sobreposição. [] = sem intervalo. */
+  breaks?: InputMaybe<Scalars['jsonb']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "fleet.driver_manual_journey". All fields are combined with a logical 'AND'. */
+export type Fleet_Driver_Manual_Journey_Bool_Exp = {
+  _and?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Bool_Exp>>;
+  _not?: InputMaybe<Fleet_Driver_Manual_Journey_Bool_Exp>;
+  _or?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Bool_Exp>>;
+  breaks?: InputMaybe<Jsonb_Comparison_Exp>;
+  cancelled_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  cancelled_by?: InputMaybe<Uuid_Comparison_Exp>;
+  cancelled_by_admin?: InputMaybe<Admin_Bool_Exp>;
+  cancelled_by_name?: InputMaybe<String_Comparison_Exp>;
+  created_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  created_by?: InputMaybe<Uuid_Comparison_Exp>;
+  created_by_admin?: InputMaybe<Admin_Bool_Exp>;
+  created_by_name?: InputMaybe<String_Comparison_Exp>;
+  driver?: InputMaybe<Driver_Bool_Exp>;
+  driver_uuid?: InputMaybe<Uuid_Comparison_Exp>;
+  ended_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  notes?: InputMaybe<String_Comparison_Exp>;
+  started_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  status?: InputMaybe<String_Comparison_Exp>;
+  uuid?: InputMaybe<Uuid_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "fleet.driver_manual_journey" */
+export enum Fleet_Driver_Manual_Journey_Constraint {
+  /** unique or primary key constraint on columns "uuid" */
+  DriverManualJourneyPkey = 'driver_manual_journey_pkey'
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type Fleet_Driver_Manual_Journey_Delete_At_Path_Input = {
+  /** Intervalos (refeição/descanso) dentro da jornada, que não contam como trabalho: [{"start": "...-03:00", "end": "...-03:00"}], em ordem, sem sobreposição. [] = sem intervalo. */
+  breaks?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type Fleet_Driver_Manual_Journey_Delete_Elem_Input = {
+  /** Intervalos (refeição/descanso) dentro da jornada, que não contam como trabalho: [{"start": "...-03:00", "end": "...-03:00"}], em ordem, sem sobreposição. [] = sem intervalo. */
+  breaks?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type Fleet_Driver_Manual_Journey_Delete_Key_Input = {
+  /** Intervalos (refeição/descanso) dentro da jornada, que não contam como trabalho: [{"start": "...-03:00", "end": "...-03:00"}], em ordem, sem sobreposição. [] = sem intervalo. */
+  breaks?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** input type for inserting data into table "fleet.driver_manual_journey" */
+export type Fleet_Driver_Manual_Journey_Insert_Input = {
+  /** Intervalos (refeição/descanso) dentro da jornada, que não contam como trabalho: [{"start": "...-03:00", "end": "...-03:00"}], em ordem, sem sobreposição. [] = sem intervalo. */
+  breaks?: InputMaybe<Scalars['jsonb']['input']>;
+  cancelled_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cancelou; preenchido pelo Hasura. */
+  cancelled_by?: InputMaybe<Scalars['uuid']['input']>;
+  cancelled_by_admin?: InputMaybe<Admin_Obj_Rel_Insert_Input>;
+  /** Nome do usuário que cancelou, gravado pelo trigger no momento do cancelamento. */
+  cancelled_by_name?: InputMaybe<Scalars['String']['input']>;
+  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cadastrou; preenchido pelo Hasura, nunca enviado pelo painel. */
+  created_by?: InputMaybe<Scalars['uuid']['input']>;
+  created_by_admin?: InputMaybe<Admin_Obj_Rel_Insert_Input>;
+  /** Nome do usuário que lançou, gravado pelo trigger a partir de public.admin no momento do lançamento. */
+  created_by_name?: InputMaybe<Scalars['String']['input']>;
+  driver?: InputMaybe<Driver_Obj_Rel_Insert_Input>;
+  driver_uuid?: InputMaybe<Scalars['uuid']['input']>;
+  ended_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** Observação livre do operador (de onde tirou os horários, ex.: marcações do teclado, diário de bordo). */
+  notes?: InputMaybe<Scalars['String']['input']>;
+  started_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  uuid?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** aggregate max on columns */
+export type Fleet_Driver_Manual_Journey_Max_Fields = {
+  __typename?: 'fleet_driver_manual_journey_max_fields';
+  cancelled_at: Maybe<Scalars['timestamptz']['output']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cancelou; preenchido pelo Hasura. */
+  cancelled_by: Maybe<Scalars['uuid']['output']>;
+  /** Nome do usuário que cancelou, gravado pelo trigger no momento do cancelamento. */
+  cancelled_by_name: Maybe<Scalars['String']['output']>;
+  created_at: Maybe<Scalars['timestamptz']['output']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cadastrou; preenchido pelo Hasura, nunca enviado pelo painel. */
+  created_by: Maybe<Scalars['uuid']['output']>;
+  /** Nome do usuário que lançou, gravado pelo trigger a partir de public.admin no momento do lançamento. */
+  created_by_name: Maybe<Scalars['String']['output']>;
+  driver_uuid: Maybe<Scalars['uuid']['output']>;
+  ended_at: Maybe<Scalars['timestamptz']['output']>;
+  /** Observação livre do operador (de onde tirou os horários, ex.: marcações do teclado, diário de bordo). */
+  notes: Maybe<Scalars['String']['output']>;
+  started_at: Maybe<Scalars['timestamptz']['output']>;
+  status: Maybe<Scalars['String']['output']>;
+  uuid: Maybe<Scalars['uuid']['output']>;
+};
+
+/** aggregate min on columns */
+export type Fleet_Driver_Manual_Journey_Min_Fields = {
+  __typename?: 'fleet_driver_manual_journey_min_fields';
+  cancelled_at: Maybe<Scalars['timestamptz']['output']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cancelou; preenchido pelo Hasura. */
+  cancelled_by: Maybe<Scalars['uuid']['output']>;
+  /** Nome do usuário que cancelou, gravado pelo trigger no momento do cancelamento. */
+  cancelled_by_name: Maybe<Scalars['String']['output']>;
+  created_at: Maybe<Scalars['timestamptz']['output']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cadastrou; preenchido pelo Hasura, nunca enviado pelo painel. */
+  created_by: Maybe<Scalars['uuid']['output']>;
+  /** Nome do usuário que lançou, gravado pelo trigger a partir de public.admin no momento do lançamento. */
+  created_by_name: Maybe<Scalars['String']['output']>;
+  driver_uuid: Maybe<Scalars['uuid']['output']>;
+  ended_at: Maybe<Scalars['timestamptz']['output']>;
+  /** Observação livre do operador (de onde tirou os horários, ex.: marcações do teclado, diário de bordo). */
+  notes: Maybe<Scalars['String']['output']>;
+  started_at: Maybe<Scalars['timestamptz']['output']>;
+  status: Maybe<Scalars['String']['output']>;
+  uuid: Maybe<Scalars['uuid']['output']>;
+};
+
+/** response of any mutation on the table "fleet.driver_manual_journey" */
+export type Fleet_Driver_Manual_Journey_Mutation_Response = {
+  __typename?: 'fleet_driver_manual_journey_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Fleet_Driver_Manual_Journey>;
+};
+
+/** on_conflict condition type for table "fleet.driver_manual_journey" */
+export type Fleet_Driver_Manual_Journey_On_Conflict = {
+  constraint: Fleet_Driver_Manual_Journey_Constraint;
+  update_columns?: Array<Fleet_Driver_Manual_Journey_Update_Column>;
+  where?: InputMaybe<Fleet_Driver_Manual_Journey_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "fleet.driver_manual_journey". */
+export type Fleet_Driver_Manual_Journey_Order_By = {
+  breaks?: InputMaybe<Order_By>;
+  cancelled_at?: InputMaybe<Order_By>;
+  cancelled_by?: InputMaybe<Order_By>;
+  cancelled_by_admin?: InputMaybe<Admin_Order_By>;
+  cancelled_by_name?: InputMaybe<Order_By>;
+  created_at?: InputMaybe<Order_By>;
+  created_by?: InputMaybe<Order_By>;
+  created_by_admin?: InputMaybe<Admin_Order_By>;
+  created_by_name?: InputMaybe<Order_By>;
+  driver?: InputMaybe<Driver_Order_By>;
+  driver_uuid?: InputMaybe<Order_By>;
+  ended_at?: InputMaybe<Order_By>;
+  notes?: InputMaybe<Order_By>;
+  started_at?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  uuid?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: fleet.driver_manual_journey */
+export type Fleet_Driver_Manual_Journey_Pk_Columns_Input = {
+  uuid: Scalars['uuid']['input'];
+};
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type Fleet_Driver_Manual_Journey_Prepend_Input = {
+  /** Intervalos (refeição/descanso) dentro da jornada, que não contam como trabalho: [{"start": "...-03:00", "end": "...-03:00"}], em ordem, sem sobreposição. [] = sem intervalo. */
+  breaks?: InputMaybe<Scalars['jsonb']['input']>;
+};
+
+/** select columns of table "fleet.driver_manual_journey" */
+export enum Fleet_Driver_Manual_Journey_Select_Column {
+  /** column name */
+  Breaks = 'breaks',
+  /** column name */
+  CancelledAt = 'cancelled_at',
+  /** column name */
+  CancelledBy = 'cancelled_by',
+  /** column name */
+  CancelledByName = 'cancelled_by_name',
+  /** column name */
+  CreatedAt = 'created_at',
+  /** column name */
+  CreatedBy = 'created_by',
+  /** column name */
+  CreatedByName = 'created_by_name',
+  /** column name */
+  DriverUuid = 'driver_uuid',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Notes = 'notes',
+  /** column name */
+  StartedAt = 'started_at',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  Uuid = 'uuid'
+}
+
+/** input type for updating data in table "fleet.driver_manual_journey" */
+export type Fleet_Driver_Manual_Journey_Set_Input = {
+  /** Intervalos (refeição/descanso) dentro da jornada, que não contam como trabalho: [{"start": "...-03:00", "end": "...-03:00"}], em ordem, sem sobreposição. [] = sem intervalo. */
+  breaks?: InputMaybe<Scalars['jsonb']['input']>;
+  cancelled_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cancelou; preenchido pelo Hasura. */
+  cancelled_by?: InputMaybe<Scalars['uuid']['input']>;
+  /** Nome do usuário que cancelou, gravado pelo trigger no momento do cancelamento. */
+  cancelled_by_name?: InputMaybe<Scalars['String']['input']>;
+  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cadastrou; preenchido pelo Hasura, nunca enviado pelo painel. */
+  created_by?: InputMaybe<Scalars['uuid']['input']>;
+  /** Nome do usuário que lançou, gravado pelo trigger a partir de public.admin no momento do lançamento. */
+  created_by_name?: InputMaybe<Scalars['String']['input']>;
+  driver_uuid?: InputMaybe<Scalars['uuid']['input']>;
+  ended_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** Observação livre do operador (de onde tirou os horários, ex.: marcações do teclado, diário de bordo). */
+  notes?: InputMaybe<Scalars['String']['input']>;
+  started_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  uuid?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** Streaming cursor of the table "fleet_driver_manual_journey" */
+export type Fleet_Driver_Manual_Journey_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Fleet_Driver_Manual_Journey_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Fleet_Driver_Manual_Journey_Stream_Cursor_Value_Input = {
+  /** Intervalos (refeição/descanso) dentro da jornada, que não contam como trabalho: [{"start": "...-03:00", "end": "...-03:00"}], em ordem, sem sobreposição. [] = sem intervalo. */
+  breaks?: InputMaybe<Scalars['jsonb']['input']>;
+  cancelled_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cancelou; preenchido pelo Hasura. */
+  cancelled_by?: InputMaybe<Scalars['uuid']['input']>;
+  /** Nome do usuário que cancelou, gravado pelo trigger no momento do cancelamento. */
+  cancelled_by_name?: InputMaybe<Scalars['String']['input']>;
+  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** Usuário logado (public.admin, X-Hasura-User-Id) que cadastrou; preenchido pelo Hasura, nunca enviado pelo painel. */
+  created_by?: InputMaybe<Scalars['uuid']['input']>;
+  /** Nome do usuário que lançou, gravado pelo trigger a partir de public.admin no momento do lançamento. */
+  created_by_name?: InputMaybe<Scalars['String']['input']>;
+  driver_uuid?: InputMaybe<Scalars['uuid']['input']>;
+  ended_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  /** Observação livre do operador (de onde tirou os horários, ex.: marcações do teclado, diário de bordo). */
+  notes?: InputMaybe<Scalars['String']['input']>;
+  started_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  uuid?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** update columns of table "fleet.driver_manual_journey" */
+export enum Fleet_Driver_Manual_Journey_Update_Column {
+  /** column name */
+  Breaks = 'breaks',
+  /** column name */
+  CancelledAt = 'cancelled_at',
+  /** column name */
+  CancelledBy = 'cancelled_by',
+  /** column name */
+  CancelledByName = 'cancelled_by_name',
+  /** column name */
+  CreatedAt = 'created_at',
+  /** column name */
+  CreatedBy = 'created_by',
+  /** column name */
+  CreatedByName = 'created_by_name',
+  /** column name */
+  DriverUuid = 'driver_uuid',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Notes = 'notes',
+  /** column name */
+  StartedAt = 'started_at',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  Uuid = 'uuid'
+}
+
+export type Fleet_Driver_Manual_Journey_Updates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  _append?: InputMaybe<Fleet_Driver_Manual_Journey_Append_Input>;
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  _delete_at_path?: InputMaybe<Fleet_Driver_Manual_Journey_Delete_At_Path_Input>;
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  _delete_elem?: InputMaybe<Fleet_Driver_Manual_Journey_Delete_Elem_Input>;
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  _delete_key?: InputMaybe<Fleet_Driver_Manual_Journey_Delete_Key_Input>;
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  _prepend?: InputMaybe<Fleet_Driver_Manual_Journey_Prepend_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Fleet_Driver_Manual_Journey_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Fleet_Driver_Manual_Journey_Bool_Exp;
 };
 
 /** columns and relationships of "fleet.equipment_processing_watermark" */
@@ -61039,8 +61773,10 @@ export type Mutation_Root = {
   delete_driver: Maybe<Driver_Mutation_Response>;
   /** delete single row from the table: "fleet.driver" */
   delete_driver_by_pk: Maybe<Driver>;
-  /** delete data from the table: "driver_delivery" */
-  delete_driver_delivery: Maybe<Driver_Delivery_Mutation_Response>;
+  /** delete data from the table: "fleet.driver_diaria_day" */
+  delete_driver_diaria_day: Maybe<Driver_Diaria_Day_Mutation_Response>;
+  /** delete single row from the table: "fleet.driver_diaria_day" */
+  delete_driver_diaria_day_by_pk: Maybe<Driver_Diaria_Day>;
   /** delete data from the table: "driver_warning" */
   delete_driver_warning: Maybe<Driver_Warning_Mutation_Response>;
   /** delete single row from the table: "driver_warning" */
@@ -61127,6 +61863,10 @@ export type Mutation_Root = {
   delete_fleet_driver_employment_period: Maybe<Fleet_Driver_Employment_Period_Mutation_Response>;
   /** delete single row from the table: "fleet.driver_employment_period" */
   delete_fleet_driver_employment_period_by_pk: Maybe<Fleet_Driver_Employment_Period>;
+  /** delete data from the table: "fleet.driver_manual_journey" */
+  delete_fleet_driver_manual_journey: Maybe<Fleet_Driver_Manual_Journey_Mutation_Response>;
+  /** delete single row from the table: "fleet.driver_manual_journey" */
+  delete_fleet_driver_manual_journey_by_pk: Maybe<Fleet_Driver_Manual_Journey>;
   /** delete data from the table: "fleet.equipment_processing_watermark" */
   delete_fleet_equipment_processing_watermark: Maybe<Fleet_Equipment_Processing_Watermark_Mutation_Response>;
   /** delete single row from the table: "fleet.equipment_processing_watermark" */
@@ -61289,6 +62029,16 @@ export type Mutation_Root = {
   delete_score_type: Maybe<Score_Type_Mutation_Response>;
   /** delete single row from the table: "score_type" */
   delete_score_type_by_pk: Maybe<Score_Type>;
+  /** delete data from the table: "seguro_auto.carga_liberada" */
+  delete_seguro_auto_carga_liberada: Maybe<Seguro_Auto_Carga_Liberada_Mutation_Response>;
+  /** delete single row from the table: "seguro_auto.carga_liberada" */
+  delete_seguro_auto_carga_liberada_by_pk: Maybe<Seguro_Auto_Carga_Liberada>;
+  /** delete data from the table: "seguro_auto.execucao" */
+  delete_seguro_auto_execucao: Maybe<Seguro_Auto_Execucao_Mutation_Response>;
+  /** delete single row from the table: "seguro_auto.execucao" */
+  delete_seguro_auto_execucao_by_pk: Maybe<Seguro_Auto_Execucao>;
+  /** delete data from the table: "seguro_auto.v_seguro" */
+  delete_seguro_auto_v_seguro: Maybe<Seguro_Auto_V_Seguro_Mutation_Response>;
   /** delete data from the table: "fleet.simple_tracker_trace" */
   delete_simple_tracker_trace: Maybe<Simple_Tracker_Trace_Mutation_Response>;
   /** delete single row from the table: "fleet.simple_tracker_trace" */
@@ -61871,10 +62621,10 @@ export type Mutation_Root = {
   insert_delivery_one: Maybe<Delivery>;
   /** insert data into the table: "fleet.driver" */
   insert_driver: Maybe<Driver_Mutation_Response>;
-  /** insert data into the table: "driver_delivery" */
-  insert_driver_delivery: Maybe<Driver_Delivery_Mutation_Response>;
-  /** insert a single row into the table: "driver_delivery" */
-  insert_driver_delivery_one: Maybe<Driver_Delivery>;
+  /** insert data into the table: "fleet.driver_diaria_day" */
+  insert_driver_diaria_day: Maybe<Driver_Diaria_Day_Mutation_Response>;
+  /** insert a single row into the table: "fleet.driver_diaria_day" */
+  insert_driver_diaria_day_one: Maybe<Driver_Diaria_Day>;
   /** insert a single row into the table: "fleet.driver" */
   insert_driver_one: Maybe<Driver>;
   /** insert data into the table: "driver_warning" */
@@ -61969,6 +62719,10 @@ export type Mutation_Root = {
   insert_fleet_driver_employment_period: Maybe<Fleet_Driver_Employment_Period_Mutation_Response>;
   /** insert a single row into the table: "fleet.driver_employment_period" */
   insert_fleet_driver_employment_period_one: Maybe<Fleet_Driver_Employment_Period>;
+  /** insert data into the table: "fleet.driver_manual_journey" */
+  insert_fleet_driver_manual_journey: Maybe<Fleet_Driver_Manual_Journey_Mutation_Response>;
+  /** insert a single row into the table: "fleet.driver_manual_journey" */
+  insert_fleet_driver_manual_journey_one: Maybe<Fleet_Driver_Manual_Journey>;
   /** insert data into the table: "fleet.equipment_processing_watermark" */
   insert_fleet_equipment_processing_watermark: Maybe<Fleet_Equipment_Processing_Watermark_Mutation_Response>;
   /** insert a single row into the table: "fleet.equipment_processing_watermark" */
@@ -62141,6 +62895,18 @@ export type Mutation_Root = {
   insert_score_type: Maybe<Score_Type_Mutation_Response>;
   /** insert a single row into the table: "score_type" */
   insert_score_type_one: Maybe<Score_Type>;
+  /** insert data into the table: "seguro_auto.carga_liberada" */
+  insert_seguro_auto_carga_liberada: Maybe<Seguro_Auto_Carga_Liberada_Mutation_Response>;
+  /** insert a single row into the table: "seguro_auto.carga_liberada" */
+  insert_seguro_auto_carga_liberada_one: Maybe<Seguro_Auto_Carga_Liberada>;
+  /** insert data into the table: "seguro_auto.execucao" */
+  insert_seguro_auto_execucao: Maybe<Seguro_Auto_Execucao_Mutation_Response>;
+  /** insert a single row into the table: "seguro_auto.execucao" */
+  insert_seguro_auto_execucao_one: Maybe<Seguro_Auto_Execucao>;
+  /** insert data into the table: "seguro_auto.v_seguro" */
+  insert_seguro_auto_v_seguro: Maybe<Seguro_Auto_V_Seguro_Mutation_Response>;
+  /** insert a single row into the table: "seguro_auto.v_seguro" */
+  insert_seguro_auto_v_seguro_one: Maybe<Seguro_Auto_V_Seguro>;
   /** insert data into the table: "fleet.simple_tracker_trace" */
   insert_simple_tracker_trace: Maybe<Simple_Tracker_Trace_Mutation_Response>;
   /** insert a single row into the table: "fleet.simple_tracker_trace" */
@@ -62804,10 +63570,12 @@ export type Mutation_Root = {
   update_driver: Maybe<Driver_Mutation_Response>;
   /** update single row of the table: "fleet.driver" */
   update_driver_by_pk: Maybe<Driver>;
-  /** update data of the table: "driver_delivery" */
-  update_driver_delivery: Maybe<Driver_Delivery_Mutation_Response>;
-  /** update multiples rows of table: "driver_delivery" */
-  update_driver_delivery_many: Maybe<Array<Maybe<Driver_Delivery_Mutation_Response>>>;
+  /** update data of the table: "fleet.driver_diaria_day" */
+  update_driver_diaria_day: Maybe<Driver_Diaria_Day_Mutation_Response>;
+  /** update single row of the table: "fleet.driver_diaria_day" */
+  update_driver_diaria_day_by_pk: Maybe<Driver_Diaria_Day>;
+  /** update multiples rows of table: "fleet.driver_diaria_day" */
+  update_driver_diaria_day_many: Maybe<Array<Maybe<Driver_Diaria_Day_Mutation_Response>>>;
   /** update multiples rows of table: "fleet.driver" */
   update_driver_many: Maybe<Array<Maybe<Driver_Mutation_Response>>>;
   /** update data of the table: "driver_warning" */
@@ -62942,6 +63710,12 @@ export type Mutation_Root = {
   update_fleet_driver_employment_period_by_pk: Maybe<Fleet_Driver_Employment_Period>;
   /** update multiples rows of table: "fleet.driver_employment_period" */
   update_fleet_driver_employment_period_many: Maybe<Array<Maybe<Fleet_Driver_Employment_Period_Mutation_Response>>>;
+  /** update data of the table: "fleet.driver_manual_journey" */
+  update_fleet_driver_manual_journey: Maybe<Fleet_Driver_Manual_Journey_Mutation_Response>;
+  /** update single row of the table: "fleet.driver_manual_journey" */
+  update_fleet_driver_manual_journey_by_pk: Maybe<Fleet_Driver_Manual_Journey>;
+  /** update multiples rows of table: "fleet.driver_manual_journey" */
+  update_fleet_driver_manual_journey_many: Maybe<Array<Maybe<Fleet_Driver_Manual_Journey_Mutation_Response>>>;
   /** update data of the table: "fleet.equipment_processing_watermark" */
   update_fleet_equipment_processing_watermark: Maybe<Fleet_Equipment_Processing_Watermark_Mutation_Response>;
   /** update single row of the table: "fleet.equipment_processing_watermark" */
@@ -63190,6 +63964,16 @@ export type Mutation_Root = {
   update_score_type_by_pk: Maybe<Score_Type>;
   /** update multiples rows of table: "score_type" */
   update_score_type_many: Maybe<Array<Maybe<Score_Type_Mutation_Response>>>;
+  /** update data of the table: "seguro_auto.carga_liberada" */
+  update_seguro_auto_carga_liberada: Maybe<Seguro_Auto_Carga_Liberada_Mutation_Response>;
+  /** update single row of the table: "seguro_auto.carga_liberada" */
+  update_seguro_auto_carga_liberada_by_pk: Maybe<Seguro_Auto_Carga_Liberada>;
+  /** update data of the table: "seguro_auto.execucao" */
+  update_seguro_auto_execucao: Maybe<Seguro_Auto_Execucao_Mutation_Response>;
+  /** update single row of the table: "seguro_auto.execucao" */
+  update_seguro_auto_execucao_by_pk: Maybe<Seguro_Auto_Execucao>;
+  /** update data of the table: "seguro_auto.v_seguro" */
+  update_seguro_auto_v_seguro: Maybe<Seguro_Auto_V_Seguro_Mutation_Response>;
   /** update data of the table: "fleet.simple_tracker_trace" */
   update_simple_tracker_trace: Maybe<Simple_Tracker_Trace_Mutation_Response>;
   /** update single row of the table: "fleet.simple_tracker_trace" */
@@ -64631,8 +65415,15 @@ export type Mutation_RootDelete_Driver_By_PkArgs = {
 
 
 /** mutation root */
-export type Mutation_RootDelete_Driver_DeliveryArgs = {
-  where: Driver_Delivery_Bool_Exp;
+export type Mutation_RootDelete_Driver_Diaria_DayArgs = {
+  where: Driver_Diaria_Day_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Driver_Diaria_Day_By_PkArgs = {
+  day: Scalars['date']['input'];
+  driver_uuid: Scalars['uuid']['input'];
 };
 
 
@@ -64907,6 +65698,18 @@ export type Mutation_RootDelete_Fleet_Driver_Employment_PeriodArgs = {
 
 /** mutation root */
 export type Mutation_RootDelete_Fleet_Driver_Employment_Period_By_PkArgs = {
+  uuid: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fleet_Driver_Manual_JourneyArgs = {
+  where: Fleet_Driver_Manual_Journey_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fleet_Driver_Manual_Journey_By_PkArgs = {
   uuid: Scalars['uuid']['input'];
 };
 
@@ -65397,6 +66200,36 @@ export type Mutation_RootDelete_Score_TypeArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Score_Type_By_PkArgs = {
   name: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Seguro_Auto_Carga_LiberadaArgs = {
+  where: Seguro_Auto_Carga_Liberada_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Seguro_Auto_Carga_Liberada_By_PkArgs = {
+  numero_carga: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Seguro_Auto_ExecucaoArgs = {
+  where: Seguro_Auto_Execucao_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Seguro_Auto_Execucao_By_PkArgs = {
+  id: Scalars['Int']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Seguro_Auto_V_SeguroArgs = {
+  where: Seguro_Auto_V_Seguro_Bool_Exp;
 };
 
 
@@ -67319,14 +68152,16 @@ export type Mutation_RootInsert_DriverArgs = {
 
 
 /** mutation root */
-export type Mutation_RootInsert_Driver_DeliveryArgs = {
-  objects: Array<Driver_Delivery_Insert_Input>;
+export type Mutation_RootInsert_Driver_Diaria_DayArgs = {
+  objects: Array<Driver_Diaria_Day_Insert_Input>;
+  on_conflict?: InputMaybe<Driver_Diaria_Day_On_Conflict>;
 };
 
 
 /** mutation root */
-export type Mutation_RootInsert_Driver_Delivery_OneArgs = {
-  object: Driver_Delivery_Insert_Input;
+export type Mutation_RootInsert_Driver_Diaria_Day_OneArgs = {
+  object: Driver_Diaria_Day_Insert_Input;
+  on_conflict?: InputMaybe<Driver_Diaria_Day_On_Conflict>;
 };
 
 
@@ -67650,6 +68485,20 @@ export type Mutation_RootInsert_Fleet_Driver_Employment_PeriodArgs = {
 export type Mutation_RootInsert_Fleet_Driver_Employment_Period_OneArgs = {
   object: Fleet_Driver_Employment_Period_Insert_Input;
   on_conflict?: InputMaybe<Fleet_Driver_Employment_Period_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fleet_Driver_Manual_JourneyArgs = {
+  objects: Array<Fleet_Driver_Manual_Journey_Insert_Input>;
+  on_conflict?: InputMaybe<Fleet_Driver_Manual_Journey_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fleet_Driver_Manual_Journey_OneArgs = {
+  object: Fleet_Driver_Manual_Journey_Insert_Input;
+  on_conflict?: InputMaybe<Fleet_Driver_Manual_Journey_On_Conflict>;
 };
 
 
@@ -68242,6 +69091,48 @@ export type Mutation_RootInsert_Score_TypeArgs = {
 export type Mutation_RootInsert_Score_Type_OneArgs = {
   object: Score_Type_Insert_Input;
   on_conflict?: InputMaybe<Score_Type_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Seguro_Auto_Carga_LiberadaArgs = {
+  if_matched?: InputMaybe<Seguro_Auto_Carga_Liberada_If_Matched>;
+  objects: Array<Seguro_Auto_Carga_Liberada_Insert_Input>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Seguro_Auto_Carga_Liberada_OneArgs = {
+  if_matched?: InputMaybe<Seguro_Auto_Carga_Liberada_If_Matched>;
+  object: Seguro_Auto_Carga_Liberada_Insert_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Seguro_Auto_ExecucaoArgs = {
+  if_matched?: InputMaybe<Seguro_Auto_Execucao_If_Matched>;
+  objects: Array<Seguro_Auto_Execucao_Insert_Input>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Seguro_Auto_Execucao_OneArgs = {
+  if_matched?: InputMaybe<Seguro_Auto_Execucao_If_Matched>;
+  object: Seguro_Auto_Execucao_Insert_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Seguro_Auto_V_SeguroArgs = {
+  if_matched?: InputMaybe<Seguro_Auto_V_Seguro_If_Matched>;
+  objects: Array<Seguro_Auto_V_Seguro_Insert_Input>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Seguro_Auto_V_Seguro_OneArgs = {
+  if_matched?: InputMaybe<Seguro_Auto_V_Seguro_If_Matched>;
+  object: Seguro_Auto_V_Seguro_Insert_Input;
 };
 
 
@@ -70809,16 +71700,22 @@ export type Mutation_RootUpdate_Driver_By_PkArgs = {
 
 
 /** mutation root */
-export type Mutation_RootUpdate_Driver_DeliveryArgs = {
-  _inc?: InputMaybe<Driver_Delivery_Inc_Input>;
-  _set?: InputMaybe<Driver_Delivery_Set_Input>;
-  where: Driver_Delivery_Bool_Exp;
+export type Mutation_RootUpdate_Driver_Diaria_DayArgs = {
+  _set?: InputMaybe<Driver_Diaria_Day_Set_Input>;
+  where: Driver_Diaria_Day_Bool_Exp;
 };
 
 
 /** mutation root */
-export type Mutation_RootUpdate_Driver_Delivery_ManyArgs = {
-  updates: Array<Driver_Delivery_Updates>;
+export type Mutation_RootUpdate_Driver_Diaria_Day_By_PkArgs = {
+  _set?: InputMaybe<Driver_Diaria_Day_Set_Input>;
+  pk_columns: Driver_Diaria_Day_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Driver_Diaria_Day_ManyArgs = {
+  updates: Array<Driver_Diaria_Day_Updates>;
 };
 
 
@@ -71336,6 +72233,36 @@ export type Mutation_RootUpdate_Fleet_Driver_Employment_Period_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Fleet_Driver_Employment_Period_ManyArgs = {
   updates: Array<Fleet_Driver_Employment_Period_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fleet_Driver_Manual_JourneyArgs = {
+  _append?: InputMaybe<Fleet_Driver_Manual_Journey_Append_Input>;
+  _delete_at_path?: InputMaybe<Fleet_Driver_Manual_Journey_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Fleet_Driver_Manual_Journey_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Fleet_Driver_Manual_Journey_Delete_Key_Input>;
+  _prepend?: InputMaybe<Fleet_Driver_Manual_Journey_Prepend_Input>;
+  _set?: InputMaybe<Fleet_Driver_Manual_Journey_Set_Input>;
+  where: Fleet_Driver_Manual_Journey_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fleet_Driver_Manual_Journey_By_PkArgs = {
+  _append?: InputMaybe<Fleet_Driver_Manual_Journey_Append_Input>;
+  _delete_at_path?: InputMaybe<Fleet_Driver_Manual_Journey_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Fleet_Driver_Manual_Journey_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Fleet_Driver_Manual_Journey_Delete_Key_Input>;
+  _prepend?: InputMaybe<Fleet_Driver_Manual_Journey_Prepend_Input>;
+  _set?: InputMaybe<Fleet_Driver_Manual_Journey_Set_Input>;
+  pk_columns: Fleet_Driver_Manual_Journey_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fleet_Driver_Manual_Journey_ManyArgs = {
+  updates: Array<Fleet_Driver_Manual_Journey_Updates>;
 };
 
 
@@ -72222,6 +73149,44 @@ export type Mutation_RootUpdate_Score_Type_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Score_Type_ManyArgs = {
   updates: Array<Score_Type_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Seguro_Auto_Carga_LiberadaArgs = {
+  _set?: InputMaybe<Seguro_Auto_Carga_Liberada_Set_Input>;
+  where: Seguro_Auto_Carga_Liberada_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Seguro_Auto_Carga_Liberada_By_PkArgs = {
+  _set?: InputMaybe<Seguro_Auto_Carga_Liberada_Set_Input>;
+  pk_columns: Seguro_Auto_Carga_Liberada_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Seguro_Auto_ExecucaoArgs = {
+  _inc?: InputMaybe<Seguro_Auto_Execucao_Inc_Input>;
+  _set?: InputMaybe<Seguro_Auto_Execucao_Set_Input>;
+  where: Seguro_Auto_Execucao_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Seguro_Auto_Execucao_By_PkArgs = {
+  _inc?: InputMaybe<Seguro_Auto_Execucao_Inc_Input>;
+  _set?: InputMaybe<Seguro_Auto_Execucao_Set_Input>;
+  pk_columns: Seguro_Auto_Execucao_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Seguro_Auto_V_SeguroArgs = {
+  _inc?: InputMaybe<Seguro_Auto_V_Seguro_Inc_Input>;
+  _set?: InputMaybe<Seguro_Auto_V_Seguro_Set_Input>;
+  where: Seguro_Auto_V_Seguro_Bool_Exp;
 };
 
 
@@ -80166,6 +81131,12 @@ export type Query_Root = {
   driver_delivery: Array<Driver_Delivery>;
   /** fetch aggregated fields from the table: "driver_delivery" */
   driver_delivery_aggregate: Driver_Delivery_Aggregate;
+  /** fetch data from the table: "fleet.driver_diaria_day" */
+  driver_diaria_day: Array<Driver_Diaria_Day>;
+  /** fetch aggregated fields from the table: "fleet.driver_diaria_day" */
+  driver_diaria_day_aggregate: Driver_Diaria_Day_Aggregate;
+  /** fetch data from the table: "fleet.driver_diaria_day" using primary key columns */
+  driver_diaria_day_by_pk: Maybe<Driver_Diaria_Day>;
   driver_journeys_v4: DriverJourneysV4Output;
   /** execute function "driver_performance_data" which returns "empty_tables.driver_performance_data" */
   driver_performance_data: Array<Empty_Tables_Driver_Performance_Data>;
@@ -80316,6 +81287,12 @@ export type Query_Root = {
   fleet_driver_employment_period_aggregate: Fleet_Driver_Employment_Period_Aggregate;
   /** fetch data from the table: "fleet.driver_employment_period" using primary key columns */
   fleet_driver_employment_period_by_pk: Maybe<Fleet_Driver_Employment_Period>;
+  /** fetch data from the table: "fleet.driver_manual_journey" */
+  fleet_driver_manual_journey: Array<Fleet_Driver_Manual_Journey>;
+  /** fetch aggregated fields from the table: "fleet.driver_manual_journey" */
+  fleet_driver_manual_journey_aggregate: Fleet_Driver_Manual_Journey_Aggregate;
+  /** fetch data from the table: "fleet.driver_manual_journey" using primary key columns */
+  fleet_driver_manual_journey_by_pk: Maybe<Fleet_Driver_Manual_Journey>;
   /** fetch data from the table: "fleet.equipment_processing_watermark" */
   fleet_equipment_processing_watermark: Array<Fleet_Equipment_Processing_Watermark>;
   /** fetch aggregated fields from the table: "fleet.equipment_processing_watermark" */
@@ -80633,6 +81610,22 @@ export type Query_Root = {
   score_type_aggregate: Score_Type_Aggregate;
   /** fetch data from the table: "score_type" using primary key columns */
   score_type_by_pk: Maybe<Score_Type>;
+  /** fetch data from the table: "seguro_auto.carga_liberada" */
+  seguro_auto_carga_liberada: Array<Seguro_Auto_Carga_Liberada>;
+  /** fetch aggregated fields from the table: "seguro_auto.carga_liberada" */
+  seguro_auto_carga_liberada_aggregate: Seguro_Auto_Carga_Liberada_Aggregate;
+  /** fetch data from the table: "seguro_auto.carga_liberada" using primary key columns */
+  seguro_auto_carga_liberada_by_pk: Maybe<Seguro_Auto_Carga_Liberada>;
+  /** fetch data from the table: "seguro_auto.execucao" */
+  seguro_auto_execucao: Array<Seguro_Auto_Execucao>;
+  /** fetch aggregated fields from the table: "seguro_auto.execucao" */
+  seguro_auto_execucao_aggregate: Seguro_Auto_Execucao_Aggregate;
+  /** fetch data from the table: "seguro_auto.execucao" using primary key columns */
+  seguro_auto_execucao_by_pk: Maybe<Seguro_Auto_Execucao>;
+  /** fetch data from the table: "seguro_auto.v_seguro" */
+  seguro_auto_v_seguro: Array<Seguro_Auto_V_Seguro>;
+  /** fetch aggregated fields from the table: "seguro_auto.v_seguro" */
+  seguro_auto_v_seguro_aggregate: Seguro_Auto_V_Seguro_Aggregate;
   signin: Maybe<SigninOutput>;
   /** fetch data from the table: "fleet.simple_tracker_trace" */
   simple_tracker_trace: Array<Simple_Tracker_Trace>;
@@ -83074,6 +84067,30 @@ export type Query_RootDriver_Delivery_AggregateArgs = {
 };
 
 
+export type Query_RootDriver_Diaria_DayArgs = {
+  distinct_on?: InputMaybe<Array<Driver_Diaria_Day_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Driver_Diaria_Day_Order_By>>;
+  where?: InputMaybe<Driver_Diaria_Day_Bool_Exp>;
+};
+
+
+export type Query_RootDriver_Diaria_Day_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Driver_Diaria_Day_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Driver_Diaria_Day_Order_By>>;
+  where?: InputMaybe<Driver_Diaria_Day_Bool_Exp>;
+};
+
+
+export type Query_RootDriver_Diaria_Day_By_PkArgs = {
+  day: Scalars['date']['input'];
+  driver_uuid: Scalars['uuid']['input'];
+};
+
+
 export type Query_RootDriver_Journeys_V4Args = {
   competency?: InputMaybe<Scalars['String']['input']>;
   drivers?: InputMaybe<Array<Scalars['uuid']['input']>>;
@@ -83697,6 +84714,29 @@ export type Query_RootFleet_Driver_Employment_Period_AggregateArgs = {
 
 
 export type Query_RootFleet_Driver_Employment_Period_By_PkArgs = {
+  uuid: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootFleet_Driver_Manual_JourneyArgs = {
+  distinct_on?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Order_By>>;
+  where?: InputMaybe<Fleet_Driver_Manual_Journey_Bool_Exp>;
+};
+
+
+export type Query_RootFleet_Driver_Manual_Journey_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Order_By>>;
+  where?: InputMaybe<Fleet_Driver_Manual_Journey_Bool_Exp>;
+};
+
+
+export type Query_RootFleet_Driver_Manual_Journey_By_PkArgs = {
   uuid: Scalars['uuid']['input'];
 };
 
@@ -85075,6 +86115,64 @@ export type Query_RootScore_Type_AggregateArgs = {
 
 export type Query_RootScore_Type_By_PkArgs = {
   name: Scalars['String']['input'];
+};
+
+
+export type Query_RootSeguro_Auto_Carga_LiberadaArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_Carga_Liberada_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_Carga_Liberada_Bool_Exp>;
+};
+
+
+export type Query_RootSeguro_Auto_Carga_Liberada_AggregateArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_Carga_Liberada_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_Carga_Liberada_Bool_Exp>;
+};
+
+
+export type Query_RootSeguro_Auto_Carga_Liberada_By_PkArgs = {
+  numero_carga: Scalars['String']['input'];
+};
+
+
+export type Query_RootSeguro_Auto_ExecucaoArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_Execucao_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_Execucao_Bool_Exp>;
+};
+
+
+export type Query_RootSeguro_Auto_Execucao_AggregateArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_Execucao_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_Execucao_Bool_Exp>;
+};
+
+
+export type Query_RootSeguro_Auto_Execucao_By_PkArgs = {
+  id: Scalars['Int']['input'];
+};
+
+
+export type Query_RootSeguro_Auto_V_SeguroArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_V_Seguro_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_V_Seguro_Bool_Exp>;
+};
+
+
+export type Query_RootSeguro_Auto_V_Seguro_AggregateArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_V_Seguro_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_V_Seguro_Bool_Exp>;
 };
 
 
@@ -87557,6 +88655,841 @@ export type Score_Type_Updates = {
   where: Score_Type_Bool_Exp;
 };
 
+/** columns and relationships of "seguro_auto.carga_liberada" */
+export type Seguro_Auto_Carga_Liberada = {
+  __typename?: 'seguro_auto_carga_liberada';
+  liberado_em: Scalars['datetime2']['output'];
+  numero_carga: Scalars['String']['output'];
+  tentativas_desde: Scalars['datetime2']['output'];
+  user_name: Maybe<Scalars['String']['output']>;
+  user_uuid: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregated selection of "seguro_auto.carga_liberada" */
+export type Seguro_Auto_Carga_Liberada_Aggregate = {
+  __typename?: 'seguro_auto_carga_liberada_aggregate';
+  aggregate: Maybe<Seguro_Auto_Carga_Liberada_Aggregate_Fields>;
+  nodes: Array<Seguro_Auto_Carga_Liberada>;
+};
+
+/** aggregate fields of "seguro_auto.carga_liberada" */
+export type Seguro_Auto_Carga_Liberada_Aggregate_Fields = {
+  __typename?: 'seguro_auto_carga_liberada_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max: Maybe<Seguro_Auto_Carga_Liberada_Max_Fields>;
+  min: Maybe<Seguro_Auto_Carga_Liberada_Min_Fields>;
+};
+
+
+/** aggregate fields of "seguro_auto.carga_liberada" */
+export type Seguro_Auto_Carga_Liberada_Aggregate_FieldsCountArgs = {
+  column?: InputMaybe<Seguro_Auto_Carga_Liberada_Select_Column>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "seguro_auto.carga_liberada". All fields are combined with a logical 'AND'. */
+export type Seguro_Auto_Carga_Liberada_Bool_Exp = {
+  _and?: InputMaybe<Array<Seguro_Auto_Carga_Liberada_Bool_Exp>>;
+  _not?: InputMaybe<Seguro_Auto_Carga_Liberada_Bool_Exp>;
+  _or?: InputMaybe<Array<Seguro_Auto_Carga_Liberada_Bool_Exp>>;
+  liberado_em?: InputMaybe<Datetime2_Mssql_Comparison_Exp>;
+  numero_carga?: InputMaybe<String_Mssql_Comparison_Exp>;
+  tentativas_desde?: InputMaybe<Datetime2_Mssql_Comparison_Exp>;
+  user_name?: InputMaybe<String_Mssql_Comparison_Exp>;
+  user_uuid?: InputMaybe<String_Mssql_Comparison_Exp>;
+};
+
+/** upsert condition type for table "seguro_auto.carga_liberada" */
+export type Seguro_Auto_Carga_Liberada_If_Matched = {
+  match_columns?: Array<Seguro_Auto_Carga_Liberada_Insert_Match_Column>;
+  update_columns?: Array<Seguro_Auto_Carga_Liberada_Update_Column>;
+  where?: InputMaybe<Seguro_Auto_Carga_Liberada_Bool_Exp>;
+};
+
+/** input type for inserting data into table "seguro_auto.carga_liberada" */
+export type Seguro_Auto_Carga_Liberada_Insert_Input = {
+  liberado_em?: InputMaybe<Scalars['datetime2']['input']>;
+  numero_carga?: InputMaybe<Scalars['String']['input']>;
+  tentativas_desde?: InputMaybe<Scalars['datetime2']['input']>;
+  user_name?: InputMaybe<Scalars['String']['input']>;
+  user_uuid?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** select match_columns of table "seguro_auto.carga_liberada" */
+export enum Seguro_Auto_Carga_Liberada_Insert_Match_Column {
+  /** column name */
+  LiberadoEm = 'liberado_em',
+  /** column name */
+  NumeroCarga = 'numero_carga',
+  /** column name */
+  TentativasDesde = 'tentativas_desde',
+  /** column name */
+  UserName = 'user_name',
+  /** column name */
+  UserUuid = 'user_uuid'
+}
+
+/** aggregate max on columns */
+export type Seguro_Auto_Carga_Liberada_Max_Fields = {
+  __typename?: 'seguro_auto_carga_liberada_max_fields';
+  liberado_em: Maybe<Scalars['datetime2']['output']>;
+  numero_carga: Maybe<Scalars['String']['output']>;
+  tentativas_desde: Maybe<Scalars['datetime2']['output']>;
+  user_name: Maybe<Scalars['String']['output']>;
+  user_uuid: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Seguro_Auto_Carga_Liberada_Min_Fields = {
+  __typename?: 'seguro_auto_carga_liberada_min_fields';
+  liberado_em: Maybe<Scalars['datetime2']['output']>;
+  numero_carga: Maybe<Scalars['String']['output']>;
+  tentativas_desde: Maybe<Scalars['datetime2']['output']>;
+  user_name: Maybe<Scalars['String']['output']>;
+  user_uuid: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "seguro_auto.carga_liberada" */
+export type Seguro_Auto_Carga_Liberada_Mutation_Response = {
+  __typename?: 'seguro_auto_carga_liberada_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Seguro_Auto_Carga_Liberada>;
+};
+
+/** Ordering options when selecting data from "seguro_auto.carga_liberada". */
+export type Seguro_Auto_Carga_Liberada_Order_By = {
+  liberado_em?: InputMaybe<Order_By>;
+  numero_carga?: InputMaybe<Order_By>;
+  tentativas_desde?: InputMaybe<Order_By>;
+  user_name?: InputMaybe<Order_By>;
+  user_uuid?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: seguro_auto.carga_liberada */
+export type Seguro_Auto_Carga_Liberada_Pk_Columns_Input = {
+  numero_carga: Scalars['String']['input'];
+};
+
+/** select columns of table "seguro_auto.carga_liberada" */
+export enum Seguro_Auto_Carga_Liberada_Select_Column {
+  /** column name */
+  LiberadoEm = 'liberado_em',
+  /** column name */
+  NumeroCarga = 'numero_carga',
+  /** column name */
+  TentativasDesde = 'tentativas_desde',
+  /** column name */
+  UserName = 'user_name',
+  /** column name */
+  UserUuid = 'user_uuid'
+}
+
+/** input type for updating data in table "seguro_auto.carga_liberada" */
+export type Seguro_Auto_Carga_Liberada_Set_Input = {
+  liberado_em?: InputMaybe<Scalars['datetime2']['input']>;
+  numero_carga?: InputMaybe<Scalars['String']['input']>;
+  tentativas_desde?: InputMaybe<Scalars['datetime2']['input']>;
+  user_name?: InputMaybe<Scalars['String']['input']>;
+  user_uuid?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "seguro_auto.carga_liberada" */
+export enum Seguro_Auto_Carga_Liberada_Update_Column {
+  /** column name */
+  LiberadoEm = 'liberado_em',
+  /** column name */
+  NumeroCarga = 'numero_carga',
+  /** column name */
+  TentativasDesde = 'tentativas_desde',
+  /** column name */
+  UserName = 'user_name',
+  /** column name */
+  UserUuid = 'user_uuid'
+}
+
+/** columns and relationships of "seguro_auto.execucao" */
+export type Seguro_Auto_Execucao = {
+  __typename?: 'seguro_auto_execucao';
+  avisos: Maybe<Scalars['String']['output']>;
+  dados: Maybe<Scalars['String']['output']>;
+  duration_ms: Scalars['Int']['output'];
+  ended_at: Scalars['datetime2']['output'];
+  erro: Maybe<Scalars['String']['output']>;
+  etapa: Maybe<Scalars['String']['output']>;
+  id: Scalars['Int']['output'];
+  numero_ae: Maybe<Scalars['String']['output']>;
+  numero_carga: Scalars['String']['output'];
+  started_at: Scalars['datetime2']['output'];
+  status: Scalars['String']['output'];
+  viagem_conflito: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregated selection of "seguro_auto.execucao" */
+export type Seguro_Auto_Execucao_Aggregate = {
+  __typename?: 'seguro_auto_execucao_aggregate';
+  aggregate: Maybe<Seguro_Auto_Execucao_Aggregate_Fields>;
+  nodes: Array<Seguro_Auto_Execucao>;
+};
+
+/** aggregate fields of "seguro_auto.execucao" */
+export type Seguro_Auto_Execucao_Aggregate_Fields = {
+  __typename?: 'seguro_auto_execucao_aggregate_fields';
+  avg: Maybe<Seguro_Auto_Execucao_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max: Maybe<Seguro_Auto_Execucao_Max_Fields>;
+  min: Maybe<Seguro_Auto_Execucao_Min_Fields>;
+  stddev: Maybe<Seguro_Auto_Execucao_Stddev_Fields>;
+  stddev_pop: Maybe<Seguro_Auto_Execucao_Stddev_Pop_Fields>;
+  stddev_samp: Maybe<Seguro_Auto_Execucao_Stddev_Samp_Fields>;
+  sum: Maybe<Seguro_Auto_Execucao_Sum_Fields>;
+  var_pop: Maybe<Seguro_Auto_Execucao_Var_Pop_Fields>;
+  var_samp: Maybe<Seguro_Auto_Execucao_Var_Samp_Fields>;
+  variance: Maybe<Seguro_Auto_Execucao_Variance_Fields>;
+};
+
+
+/** aggregate fields of "seguro_auto.execucao" */
+export type Seguro_Auto_Execucao_Aggregate_FieldsCountArgs = {
+  column?: InputMaybe<Seguro_Auto_Execucao_Select_Column>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Seguro_Auto_Execucao_Avg_Fields = {
+  __typename?: 'seguro_auto_execucao_avg_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  id: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "seguro_auto.execucao". All fields are combined with a logical 'AND'. */
+export type Seguro_Auto_Execucao_Bool_Exp = {
+  _and?: InputMaybe<Array<Seguro_Auto_Execucao_Bool_Exp>>;
+  _not?: InputMaybe<Seguro_Auto_Execucao_Bool_Exp>;
+  _or?: InputMaybe<Array<Seguro_Auto_Execucao_Bool_Exp>>;
+  avisos?: InputMaybe<String_Mssql_Comparison_Exp>;
+  dados?: InputMaybe<String_Mssql_Comparison_Exp>;
+  duration_ms?: InputMaybe<Int_Mssql_Comparison_Exp>;
+  ended_at?: InputMaybe<Datetime2_Mssql_Comparison_Exp>;
+  erro?: InputMaybe<String_Mssql_Comparison_Exp>;
+  etapa?: InputMaybe<String_Mssql_Comparison_Exp>;
+  id?: InputMaybe<Int_Mssql_Comparison_Exp>;
+  numero_ae?: InputMaybe<String_Mssql_Comparison_Exp>;
+  numero_carga?: InputMaybe<String_Mssql_Comparison_Exp>;
+  started_at?: InputMaybe<Datetime2_Mssql_Comparison_Exp>;
+  status?: InputMaybe<String_Mssql_Comparison_Exp>;
+  viagem_conflito?: InputMaybe<String_Mssql_Comparison_Exp>;
+};
+
+/** upsert condition type for table "seguro_auto.execucao" */
+export type Seguro_Auto_Execucao_If_Matched = {
+  match_columns?: Array<Seguro_Auto_Execucao_Insert_Match_Column>;
+  update_columns?: Array<Seguro_Auto_Execucao_Update_Column>;
+  where?: InputMaybe<Seguro_Auto_Execucao_Bool_Exp>;
+};
+
+/** input type for incrementing numeric columns in table "seguro_auto.execucao" */
+export type Seguro_Auto_Execucao_Inc_Input = {
+  duration_ms?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "seguro_auto.execucao" */
+export type Seguro_Auto_Execucao_Insert_Input = {
+  avisos?: InputMaybe<Scalars['String']['input']>;
+  dados?: InputMaybe<Scalars['String']['input']>;
+  duration_ms?: InputMaybe<Scalars['Int']['input']>;
+  ended_at?: InputMaybe<Scalars['datetime2']['input']>;
+  erro?: InputMaybe<Scalars['String']['input']>;
+  etapa?: InputMaybe<Scalars['String']['input']>;
+  numero_ae?: InputMaybe<Scalars['String']['input']>;
+  numero_carga?: InputMaybe<Scalars['String']['input']>;
+  started_at?: InputMaybe<Scalars['datetime2']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  viagem_conflito?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** select match_columns of table "seguro_auto.execucao" */
+export enum Seguro_Auto_Execucao_Insert_Match_Column {
+  /** column name */
+  Avisos = 'avisos',
+  /** column name */
+  Dados = 'dados',
+  /** column name */
+  DurationMs = 'duration_ms',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Erro = 'erro',
+  /** column name */
+  Etapa = 'etapa',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  NumeroAe = 'numero_ae',
+  /** column name */
+  NumeroCarga = 'numero_carga',
+  /** column name */
+  StartedAt = 'started_at',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  ViagemConflito = 'viagem_conflito'
+}
+
+/** aggregate max on columns */
+export type Seguro_Auto_Execucao_Max_Fields = {
+  __typename?: 'seguro_auto_execucao_max_fields';
+  avisos: Maybe<Scalars['String']['output']>;
+  dados: Maybe<Scalars['String']['output']>;
+  duration_ms: Maybe<Scalars['Int']['output']>;
+  ended_at: Maybe<Scalars['datetime2']['output']>;
+  erro: Maybe<Scalars['String']['output']>;
+  etapa: Maybe<Scalars['String']['output']>;
+  id: Maybe<Scalars['Int']['output']>;
+  numero_ae: Maybe<Scalars['String']['output']>;
+  numero_carga: Maybe<Scalars['String']['output']>;
+  started_at: Maybe<Scalars['datetime2']['output']>;
+  status: Maybe<Scalars['String']['output']>;
+  viagem_conflito: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Seguro_Auto_Execucao_Min_Fields = {
+  __typename?: 'seguro_auto_execucao_min_fields';
+  avisos: Maybe<Scalars['String']['output']>;
+  dados: Maybe<Scalars['String']['output']>;
+  duration_ms: Maybe<Scalars['Int']['output']>;
+  ended_at: Maybe<Scalars['datetime2']['output']>;
+  erro: Maybe<Scalars['String']['output']>;
+  etapa: Maybe<Scalars['String']['output']>;
+  id: Maybe<Scalars['Int']['output']>;
+  numero_ae: Maybe<Scalars['String']['output']>;
+  numero_carga: Maybe<Scalars['String']['output']>;
+  started_at: Maybe<Scalars['datetime2']['output']>;
+  status: Maybe<Scalars['String']['output']>;
+  viagem_conflito: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "seguro_auto.execucao" */
+export type Seguro_Auto_Execucao_Mutation_Response = {
+  __typename?: 'seguro_auto_execucao_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Seguro_Auto_Execucao>;
+};
+
+/** Ordering options when selecting data from "seguro_auto.execucao". */
+export type Seguro_Auto_Execucao_Order_By = {
+  avisos?: InputMaybe<Order_By>;
+  dados?: InputMaybe<Order_By>;
+  duration_ms?: InputMaybe<Order_By>;
+  ended_at?: InputMaybe<Order_By>;
+  erro?: InputMaybe<Order_By>;
+  etapa?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  numero_ae?: InputMaybe<Order_By>;
+  numero_carga?: InputMaybe<Order_By>;
+  started_at?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  viagem_conflito?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: seguro_auto.execucao */
+export type Seguro_Auto_Execucao_Pk_Columns_Input = {
+  id: Scalars['Int']['input'];
+};
+
+/** select columns of table "seguro_auto.execucao" */
+export enum Seguro_Auto_Execucao_Select_Column {
+  /** column name */
+  Avisos = 'avisos',
+  /** column name */
+  Dados = 'dados',
+  /** column name */
+  DurationMs = 'duration_ms',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Erro = 'erro',
+  /** column name */
+  Etapa = 'etapa',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  NumeroAe = 'numero_ae',
+  /** column name */
+  NumeroCarga = 'numero_carga',
+  /** column name */
+  StartedAt = 'started_at',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  ViagemConflito = 'viagem_conflito'
+}
+
+/** input type for updating data in table "seguro_auto.execucao" */
+export type Seguro_Auto_Execucao_Set_Input = {
+  avisos?: InputMaybe<Scalars['String']['input']>;
+  dados?: InputMaybe<Scalars['String']['input']>;
+  duration_ms?: InputMaybe<Scalars['Int']['input']>;
+  ended_at?: InputMaybe<Scalars['datetime2']['input']>;
+  erro?: InputMaybe<Scalars['String']['input']>;
+  etapa?: InputMaybe<Scalars['String']['input']>;
+  numero_ae?: InputMaybe<Scalars['String']['input']>;
+  numero_carga?: InputMaybe<Scalars['String']['input']>;
+  started_at?: InputMaybe<Scalars['datetime2']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  viagem_conflito?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Seguro_Auto_Execucao_Stddev_Fields = {
+  __typename?: 'seguro_auto_execucao_stddev_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  id: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Seguro_Auto_Execucao_Stddev_Pop_Fields = {
+  __typename?: 'seguro_auto_execucao_stddev_pop_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  id: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Seguro_Auto_Execucao_Stddev_Samp_Fields = {
+  __typename?: 'seguro_auto_execucao_stddev_samp_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  id: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate sum on columns */
+export type Seguro_Auto_Execucao_Sum_Fields = {
+  __typename?: 'seguro_auto_execucao_sum_fields';
+  duration_ms: Maybe<Scalars['Int']['output']>;
+  id: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "seguro_auto.execucao" */
+export enum Seguro_Auto_Execucao_Update_Column {
+  /** column name */
+  Avisos = 'avisos',
+  /** column name */
+  Dados = 'dados',
+  /** column name */
+  DurationMs = 'duration_ms',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Erro = 'erro',
+  /** column name */
+  Etapa = 'etapa',
+  /** column name */
+  NumeroAe = 'numero_ae',
+  /** column name */
+  NumeroCarga = 'numero_carga',
+  /** column name */
+  StartedAt = 'started_at',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  ViagemConflito = 'viagem_conflito'
+}
+
+/** aggregate var_pop on columns */
+export type Seguro_Auto_Execucao_Var_Pop_Fields = {
+  __typename?: 'seguro_auto_execucao_var_pop_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  id: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Seguro_Auto_Execucao_Var_Samp_Fields = {
+  __typename?: 'seguro_auto_execucao_var_samp_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  id: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Seguro_Auto_Execucao_Variance_Fields = {
+  __typename?: 'seguro_auto_execucao_variance_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  id: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "seguro_auto.v_seguro" */
+export type Seguro_Auto_V_Seguro = {
+  __typename?: 'seguro_auto_v_seguro';
+  avisos: Maybe<Scalars['String']['output']>;
+  dados: Maybe<Scalars['String']['output']>;
+  duration_ms: Maybe<Scalars['Int']['output']>;
+  ended_at: Maybe<Scalars['datetime2']['output']>;
+  erro: Maybe<Scalars['String']['output']>;
+  etapa: Maybe<Scalars['String']['output']>;
+  execucao_id: Maybe<Scalars['Int']['output']>;
+  falhas: Maybe<Scalars['Int']['output']>;
+  liberado_em: Scalars['datetime2']['output'];
+  numero_ae: Maybe<Scalars['String']['output']>;
+  numero_carga: Scalars['String']['output'];
+  started_at: Maybe<Scalars['datetime2']['output']>;
+  status: Maybe<Scalars['String']['output']>;
+  tentativas_desde: Scalars['datetime2']['output'];
+  user_name: Maybe<Scalars['String']['output']>;
+  viagem_conflito: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregated selection of "seguro_auto.v_seguro" */
+export type Seguro_Auto_V_Seguro_Aggregate = {
+  __typename?: 'seguro_auto_v_seguro_aggregate';
+  aggregate: Maybe<Seguro_Auto_V_Seguro_Aggregate_Fields>;
+  nodes: Array<Seguro_Auto_V_Seguro>;
+};
+
+/** aggregate fields of "seguro_auto.v_seguro" */
+export type Seguro_Auto_V_Seguro_Aggregate_Fields = {
+  __typename?: 'seguro_auto_v_seguro_aggregate_fields';
+  avg: Maybe<Seguro_Auto_V_Seguro_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max: Maybe<Seguro_Auto_V_Seguro_Max_Fields>;
+  min: Maybe<Seguro_Auto_V_Seguro_Min_Fields>;
+  stddev: Maybe<Seguro_Auto_V_Seguro_Stddev_Fields>;
+  stddev_pop: Maybe<Seguro_Auto_V_Seguro_Stddev_Pop_Fields>;
+  stddev_samp: Maybe<Seguro_Auto_V_Seguro_Stddev_Samp_Fields>;
+  sum: Maybe<Seguro_Auto_V_Seguro_Sum_Fields>;
+  var_pop: Maybe<Seguro_Auto_V_Seguro_Var_Pop_Fields>;
+  var_samp: Maybe<Seguro_Auto_V_Seguro_Var_Samp_Fields>;
+  variance: Maybe<Seguro_Auto_V_Seguro_Variance_Fields>;
+};
+
+
+/** aggregate fields of "seguro_auto.v_seguro" */
+export type Seguro_Auto_V_Seguro_Aggregate_FieldsCountArgs = {
+  column?: InputMaybe<Seguro_Auto_V_Seguro_Select_Column>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Seguro_Auto_V_Seguro_Avg_Fields = {
+  __typename?: 'seguro_auto_v_seguro_avg_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  execucao_id: Maybe<Scalars['Float']['output']>;
+  falhas: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "seguro_auto.v_seguro". All fields are combined with a logical 'AND'. */
+export type Seguro_Auto_V_Seguro_Bool_Exp = {
+  _and?: InputMaybe<Array<Seguro_Auto_V_Seguro_Bool_Exp>>;
+  _not?: InputMaybe<Seguro_Auto_V_Seguro_Bool_Exp>;
+  _or?: InputMaybe<Array<Seguro_Auto_V_Seguro_Bool_Exp>>;
+  avisos?: InputMaybe<String_Mssql_Comparison_Exp>;
+  dados?: InputMaybe<String_Mssql_Comparison_Exp>;
+  duration_ms?: InputMaybe<Int_Mssql_Comparison_Exp>;
+  ended_at?: InputMaybe<Datetime2_Mssql_Comparison_Exp>;
+  erro?: InputMaybe<String_Mssql_Comparison_Exp>;
+  etapa?: InputMaybe<String_Mssql_Comparison_Exp>;
+  execucao_id?: InputMaybe<Int_Mssql_Comparison_Exp>;
+  falhas?: InputMaybe<Int_Mssql_Comparison_Exp>;
+  liberado_em?: InputMaybe<Datetime2_Mssql_Comparison_Exp>;
+  numero_ae?: InputMaybe<String_Mssql_Comparison_Exp>;
+  numero_carga?: InputMaybe<String_Mssql_Comparison_Exp>;
+  started_at?: InputMaybe<Datetime2_Mssql_Comparison_Exp>;
+  status?: InputMaybe<String_Mssql_Comparison_Exp>;
+  tentativas_desde?: InputMaybe<Datetime2_Mssql_Comparison_Exp>;
+  user_name?: InputMaybe<String_Mssql_Comparison_Exp>;
+  viagem_conflito?: InputMaybe<String_Mssql_Comparison_Exp>;
+};
+
+/** upsert condition type for table "seguro_auto.v_seguro" */
+export type Seguro_Auto_V_Seguro_If_Matched = {
+  match_columns?: Array<Seguro_Auto_V_Seguro_Insert_Match_Column>;
+  update_columns?: Array<Seguro_Auto_V_Seguro_Update_Column>;
+  where?: InputMaybe<Seguro_Auto_V_Seguro_Bool_Exp>;
+};
+
+/** input type for incrementing numeric columns in table "seguro_auto.v_seguro" */
+export type Seguro_Auto_V_Seguro_Inc_Input = {
+  duration_ms?: InputMaybe<Scalars['Int']['input']>;
+  execucao_id?: InputMaybe<Scalars['Int']['input']>;
+  falhas?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "seguro_auto.v_seguro" */
+export type Seguro_Auto_V_Seguro_Insert_Input = {
+  avisos?: InputMaybe<Scalars['String']['input']>;
+  dados?: InputMaybe<Scalars['String']['input']>;
+  duration_ms?: InputMaybe<Scalars['Int']['input']>;
+  ended_at?: InputMaybe<Scalars['datetime2']['input']>;
+  erro?: InputMaybe<Scalars['String']['input']>;
+  etapa?: InputMaybe<Scalars['String']['input']>;
+  execucao_id?: InputMaybe<Scalars['Int']['input']>;
+  falhas?: InputMaybe<Scalars['Int']['input']>;
+  liberado_em?: InputMaybe<Scalars['datetime2']['input']>;
+  numero_ae?: InputMaybe<Scalars['String']['input']>;
+  numero_carga?: InputMaybe<Scalars['String']['input']>;
+  started_at?: InputMaybe<Scalars['datetime2']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  tentativas_desde?: InputMaybe<Scalars['datetime2']['input']>;
+  user_name?: InputMaybe<Scalars['String']['input']>;
+  viagem_conflito?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** select match_columns of table "seguro_auto.v_seguro" */
+export enum Seguro_Auto_V_Seguro_Insert_Match_Column {
+  /** column name */
+  Avisos = 'avisos',
+  /** column name */
+  Dados = 'dados',
+  /** column name */
+  DurationMs = 'duration_ms',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Erro = 'erro',
+  /** column name */
+  Etapa = 'etapa',
+  /** column name */
+  ExecucaoId = 'execucao_id',
+  /** column name */
+  Falhas = 'falhas',
+  /** column name */
+  LiberadoEm = 'liberado_em',
+  /** column name */
+  NumeroAe = 'numero_ae',
+  /** column name */
+  NumeroCarga = 'numero_carga',
+  /** column name */
+  StartedAt = 'started_at',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  TentativasDesde = 'tentativas_desde',
+  /** column name */
+  UserName = 'user_name',
+  /** column name */
+  ViagemConflito = 'viagem_conflito'
+}
+
+/** aggregate max on columns */
+export type Seguro_Auto_V_Seguro_Max_Fields = {
+  __typename?: 'seguro_auto_v_seguro_max_fields';
+  avisos: Maybe<Scalars['String']['output']>;
+  dados: Maybe<Scalars['String']['output']>;
+  duration_ms: Maybe<Scalars['Int']['output']>;
+  ended_at: Maybe<Scalars['datetime2']['output']>;
+  erro: Maybe<Scalars['String']['output']>;
+  etapa: Maybe<Scalars['String']['output']>;
+  execucao_id: Maybe<Scalars['Int']['output']>;
+  falhas: Maybe<Scalars['Int']['output']>;
+  liberado_em: Maybe<Scalars['datetime2']['output']>;
+  numero_ae: Maybe<Scalars['String']['output']>;
+  numero_carga: Maybe<Scalars['String']['output']>;
+  started_at: Maybe<Scalars['datetime2']['output']>;
+  status: Maybe<Scalars['String']['output']>;
+  tentativas_desde: Maybe<Scalars['datetime2']['output']>;
+  user_name: Maybe<Scalars['String']['output']>;
+  viagem_conflito: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Seguro_Auto_V_Seguro_Min_Fields = {
+  __typename?: 'seguro_auto_v_seguro_min_fields';
+  avisos: Maybe<Scalars['String']['output']>;
+  dados: Maybe<Scalars['String']['output']>;
+  duration_ms: Maybe<Scalars['Int']['output']>;
+  ended_at: Maybe<Scalars['datetime2']['output']>;
+  erro: Maybe<Scalars['String']['output']>;
+  etapa: Maybe<Scalars['String']['output']>;
+  execucao_id: Maybe<Scalars['Int']['output']>;
+  falhas: Maybe<Scalars['Int']['output']>;
+  liberado_em: Maybe<Scalars['datetime2']['output']>;
+  numero_ae: Maybe<Scalars['String']['output']>;
+  numero_carga: Maybe<Scalars['String']['output']>;
+  started_at: Maybe<Scalars['datetime2']['output']>;
+  status: Maybe<Scalars['String']['output']>;
+  tentativas_desde: Maybe<Scalars['datetime2']['output']>;
+  user_name: Maybe<Scalars['String']['output']>;
+  viagem_conflito: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "seguro_auto.v_seguro" */
+export type Seguro_Auto_V_Seguro_Mutation_Response = {
+  __typename?: 'seguro_auto_v_seguro_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Seguro_Auto_V_Seguro>;
+};
+
+/** Ordering options when selecting data from "seguro_auto.v_seguro". */
+export type Seguro_Auto_V_Seguro_Order_By = {
+  avisos?: InputMaybe<Order_By>;
+  dados?: InputMaybe<Order_By>;
+  duration_ms?: InputMaybe<Order_By>;
+  ended_at?: InputMaybe<Order_By>;
+  erro?: InputMaybe<Order_By>;
+  etapa?: InputMaybe<Order_By>;
+  execucao_id?: InputMaybe<Order_By>;
+  falhas?: InputMaybe<Order_By>;
+  liberado_em?: InputMaybe<Order_By>;
+  numero_ae?: InputMaybe<Order_By>;
+  numero_carga?: InputMaybe<Order_By>;
+  started_at?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  tentativas_desde?: InputMaybe<Order_By>;
+  user_name?: InputMaybe<Order_By>;
+  viagem_conflito?: InputMaybe<Order_By>;
+};
+
+/** select columns of table "seguro_auto.v_seguro" */
+export enum Seguro_Auto_V_Seguro_Select_Column {
+  /** column name */
+  Avisos = 'avisos',
+  /** column name */
+  Dados = 'dados',
+  /** column name */
+  DurationMs = 'duration_ms',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Erro = 'erro',
+  /** column name */
+  Etapa = 'etapa',
+  /** column name */
+  ExecucaoId = 'execucao_id',
+  /** column name */
+  Falhas = 'falhas',
+  /** column name */
+  LiberadoEm = 'liberado_em',
+  /** column name */
+  NumeroAe = 'numero_ae',
+  /** column name */
+  NumeroCarga = 'numero_carga',
+  /** column name */
+  StartedAt = 'started_at',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  TentativasDesde = 'tentativas_desde',
+  /** column name */
+  UserName = 'user_name',
+  /** column name */
+  ViagemConflito = 'viagem_conflito'
+}
+
+/** input type for updating data in table "seguro_auto.v_seguro" */
+export type Seguro_Auto_V_Seguro_Set_Input = {
+  avisos?: InputMaybe<Scalars['String']['input']>;
+  dados?: InputMaybe<Scalars['String']['input']>;
+  duration_ms?: InputMaybe<Scalars['Int']['input']>;
+  ended_at?: InputMaybe<Scalars['datetime2']['input']>;
+  erro?: InputMaybe<Scalars['String']['input']>;
+  etapa?: InputMaybe<Scalars['String']['input']>;
+  execucao_id?: InputMaybe<Scalars['Int']['input']>;
+  falhas?: InputMaybe<Scalars['Int']['input']>;
+  liberado_em?: InputMaybe<Scalars['datetime2']['input']>;
+  numero_ae?: InputMaybe<Scalars['String']['input']>;
+  numero_carga?: InputMaybe<Scalars['String']['input']>;
+  started_at?: InputMaybe<Scalars['datetime2']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  tentativas_desde?: InputMaybe<Scalars['datetime2']['input']>;
+  user_name?: InputMaybe<Scalars['String']['input']>;
+  viagem_conflito?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Seguro_Auto_V_Seguro_Stddev_Fields = {
+  __typename?: 'seguro_auto_v_seguro_stddev_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  execucao_id: Maybe<Scalars['Float']['output']>;
+  falhas: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Seguro_Auto_V_Seguro_Stddev_Pop_Fields = {
+  __typename?: 'seguro_auto_v_seguro_stddev_pop_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  execucao_id: Maybe<Scalars['Float']['output']>;
+  falhas: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Seguro_Auto_V_Seguro_Stddev_Samp_Fields = {
+  __typename?: 'seguro_auto_v_seguro_stddev_samp_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  execucao_id: Maybe<Scalars['Float']['output']>;
+  falhas: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate sum on columns */
+export type Seguro_Auto_V_Seguro_Sum_Fields = {
+  __typename?: 'seguro_auto_v_seguro_sum_fields';
+  duration_ms: Maybe<Scalars['Int']['output']>;
+  execucao_id: Maybe<Scalars['Int']['output']>;
+  falhas: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "seguro_auto.v_seguro" */
+export enum Seguro_Auto_V_Seguro_Update_Column {
+  /** column name */
+  Avisos = 'avisos',
+  /** column name */
+  Dados = 'dados',
+  /** column name */
+  DurationMs = 'duration_ms',
+  /** column name */
+  EndedAt = 'ended_at',
+  /** column name */
+  Erro = 'erro',
+  /** column name */
+  Etapa = 'etapa',
+  /** column name */
+  ExecucaoId = 'execucao_id',
+  /** column name */
+  Falhas = 'falhas',
+  /** column name */
+  LiberadoEm = 'liberado_em',
+  /** column name */
+  NumeroAe = 'numero_ae',
+  /** column name */
+  NumeroCarga = 'numero_carga',
+  /** column name */
+  StartedAt = 'started_at',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  TentativasDesde = 'tentativas_desde',
+  /** column name */
+  UserName = 'user_name',
+  /** column name */
+  ViagemConflito = 'viagem_conflito'
+}
+
+/** aggregate var_pop on columns */
+export type Seguro_Auto_V_Seguro_Var_Pop_Fields = {
+  __typename?: 'seguro_auto_v_seguro_var_pop_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  execucao_id: Maybe<Scalars['Float']['output']>;
+  falhas: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Seguro_Auto_V_Seguro_Var_Samp_Fields = {
+  __typename?: 'seguro_auto_v_seguro_var_samp_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  execucao_id: Maybe<Scalars['Float']['output']>;
+  falhas: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Seguro_Auto_V_Seguro_Variance_Fields = {
+  __typename?: 'seguro_auto_v_seguro_variance_fields';
+  duration_ms: Maybe<Scalars['Float']['output']>;
+  execucao_id: Maybe<Scalars['Float']['output']>;
+  falhas: Maybe<Scalars['Float']['output']>;
+};
+
 /** columns and relationships of "fleet.simple_tracker_trace" */
 export type Simple_Tracker_Trace = {
   __typename?: 'simple_tracker_trace';
@@ -89966,6 +91899,14 @@ export type Subscription_Root = {
   driver_delivery_aggregate: Driver_Delivery_Aggregate;
   /** fetch data from the table in a streaming manner: "driver_delivery" */
   driver_delivery_stream: Array<Driver_Delivery>;
+  /** fetch data from the table: "fleet.driver_diaria_day" */
+  driver_diaria_day: Array<Driver_Diaria_Day>;
+  /** fetch aggregated fields from the table: "fleet.driver_diaria_day" */
+  driver_diaria_day_aggregate: Driver_Diaria_Day_Aggregate;
+  /** fetch data from the table: "fleet.driver_diaria_day" using primary key columns */
+  driver_diaria_day_by_pk: Maybe<Driver_Diaria_Day>;
+  /** fetch data from the table in a streaming manner: "fleet.driver_diaria_day" */
+  driver_diaria_day_stream: Array<Driver_Diaria_Day>;
   /** execute function "driver_performance_data" which returns "empty_tables.driver_performance_data" */
   driver_performance_data: Array<Empty_Tables_Driver_Performance_Data>;
   /** execute function "driver_performance_data" and query aggregates on result of table type "empty_tables.driver_performance_data" */
@@ -90166,6 +92107,14 @@ export type Subscription_Root = {
   fleet_driver_employment_period_by_pk: Maybe<Fleet_Driver_Employment_Period>;
   /** fetch data from the table in a streaming manner: "fleet.driver_employment_period" */
   fleet_driver_employment_period_stream: Array<Fleet_Driver_Employment_Period>;
+  /** fetch data from the table: "fleet.driver_manual_journey" */
+  fleet_driver_manual_journey: Array<Fleet_Driver_Manual_Journey>;
+  /** fetch aggregated fields from the table: "fleet.driver_manual_journey" */
+  fleet_driver_manual_journey_aggregate: Fleet_Driver_Manual_Journey_Aggregate;
+  /** fetch data from the table: "fleet.driver_manual_journey" using primary key columns */
+  fleet_driver_manual_journey_by_pk: Maybe<Fleet_Driver_Manual_Journey>;
+  /** fetch data from the table in a streaming manner: "fleet.driver_manual_journey" */
+  fleet_driver_manual_journey_stream: Array<Fleet_Driver_Manual_Journey>;
   /** fetch data from the table: "fleet.equipment_processing_watermark" */
   fleet_equipment_processing_watermark: Array<Fleet_Equipment_Processing_Watermark>;
   /** fetch aggregated fields from the table: "fleet.equipment_processing_watermark" */
@@ -90563,6 +92512,22 @@ export type Subscription_Root = {
   score_type_by_pk: Maybe<Score_Type>;
   /** fetch data from the table in a streaming manner: "score_type" */
   score_type_stream: Array<Score_Type>;
+  /** fetch data from the table: "seguro_auto.carga_liberada" */
+  seguro_auto_carga_liberada: Array<Seguro_Auto_Carga_Liberada>;
+  /** fetch aggregated fields from the table: "seguro_auto.carga_liberada" */
+  seguro_auto_carga_liberada_aggregate: Seguro_Auto_Carga_Liberada_Aggregate;
+  /** fetch data from the table: "seguro_auto.carga_liberada" using primary key columns */
+  seguro_auto_carga_liberada_by_pk: Maybe<Seguro_Auto_Carga_Liberada>;
+  /** fetch data from the table: "seguro_auto.execucao" */
+  seguro_auto_execucao: Array<Seguro_Auto_Execucao>;
+  /** fetch aggregated fields from the table: "seguro_auto.execucao" */
+  seguro_auto_execucao_aggregate: Seguro_Auto_Execucao_Aggregate;
+  /** fetch data from the table: "seguro_auto.execucao" using primary key columns */
+  seguro_auto_execucao_by_pk: Maybe<Seguro_Auto_Execucao>;
+  /** fetch data from the table: "seguro_auto.v_seguro" */
+  seguro_auto_v_seguro: Array<Seguro_Auto_V_Seguro>;
+  /** fetch aggregated fields from the table: "seguro_auto.v_seguro" */
+  seguro_auto_v_seguro_aggregate: Seguro_Auto_V_Seguro_Aggregate;
   /** fetch data from the table: "fleet.simple_tracker_trace" */
   simple_tracker_trace: Array<Simple_Tracker_Trace>;
   /** fetch aggregated fields from the table: "fleet.simple_tracker_trace" */
@@ -93487,6 +95452,37 @@ export type Subscription_RootDriver_Delivery_StreamArgs = {
 };
 
 
+export type Subscription_RootDriver_Diaria_DayArgs = {
+  distinct_on?: InputMaybe<Array<Driver_Diaria_Day_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Driver_Diaria_Day_Order_By>>;
+  where?: InputMaybe<Driver_Diaria_Day_Bool_Exp>;
+};
+
+
+export type Subscription_RootDriver_Diaria_Day_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Driver_Diaria_Day_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Driver_Diaria_Day_Order_By>>;
+  where?: InputMaybe<Driver_Diaria_Day_Bool_Exp>;
+};
+
+
+export type Subscription_RootDriver_Diaria_Day_By_PkArgs = {
+  day: Scalars['date']['input'];
+  driver_uuid: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootDriver_Diaria_Day_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Driver_Diaria_Day_Stream_Cursor_Input>>;
+  where?: InputMaybe<Driver_Diaria_Day_Bool_Exp>;
+};
+
+
 export type Subscription_RootDriver_Performance_DataArgs = {
   args: Driver_Performance_Data_Args;
   distinct_on?: InputMaybe<Array<Empty_Tables_Driver_Performance_Data_Select_Column>>;
@@ -94273,6 +96269,36 @@ export type Subscription_RootFleet_Driver_Employment_Period_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Fleet_Driver_Employment_Period_Stream_Cursor_Input>>;
   where?: InputMaybe<Fleet_Driver_Employment_Period_Bool_Exp>;
+};
+
+
+export type Subscription_RootFleet_Driver_Manual_JourneyArgs = {
+  distinct_on?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Order_By>>;
+  where?: InputMaybe<Fleet_Driver_Manual_Journey_Bool_Exp>;
+};
+
+
+export type Subscription_RootFleet_Driver_Manual_Journey_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fleet_Driver_Manual_Journey_Order_By>>;
+  where?: InputMaybe<Fleet_Driver_Manual_Journey_Bool_Exp>;
+};
+
+
+export type Subscription_RootFleet_Driver_Manual_Journey_By_PkArgs = {
+  uuid: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootFleet_Driver_Manual_Journey_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Fleet_Driver_Manual_Journey_Stream_Cursor_Input>>;
+  where?: InputMaybe<Fleet_Driver_Manual_Journey_Bool_Exp>;
 };
 
 
@@ -95926,6 +97952,64 @@ export type Subscription_RootScore_Type_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Score_Type_Stream_Cursor_Input>>;
   where?: InputMaybe<Score_Type_Bool_Exp>;
+};
+
+
+export type Subscription_RootSeguro_Auto_Carga_LiberadaArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_Carga_Liberada_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_Carga_Liberada_Bool_Exp>;
+};
+
+
+export type Subscription_RootSeguro_Auto_Carga_Liberada_AggregateArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_Carga_Liberada_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_Carga_Liberada_Bool_Exp>;
+};
+
+
+export type Subscription_RootSeguro_Auto_Carga_Liberada_By_PkArgs = {
+  numero_carga: Scalars['String']['input'];
+};
+
+
+export type Subscription_RootSeguro_Auto_ExecucaoArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_Execucao_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_Execucao_Bool_Exp>;
+};
+
+
+export type Subscription_RootSeguro_Auto_Execucao_AggregateArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_Execucao_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_Execucao_Bool_Exp>;
+};
+
+
+export type Subscription_RootSeguro_Auto_Execucao_By_PkArgs = {
+  id: Scalars['Int']['input'];
+};
+
+
+export type Subscription_RootSeguro_Auto_V_SeguroArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_V_Seguro_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_V_Seguro_Bool_Exp>;
+};
+
+
+export type Subscription_RootSeguro_Auto_V_Seguro_AggregateArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Seguro_Auto_V_Seguro_Order_By>>;
+  where?: InputMaybe<Seguro_Auto_V_Seguro_Bool_Exp>;
 };
 
 
@@ -107162,6 +109246,7 @@ export type Trip_Fuel_Arla_Liberado = {
   erro: Maybe<Scalars['String']['output']>;
   id_abaposto: Scalars['Int']['output'];
   liberado_em: Scalars['datetime']['output'];
+  origem: Scalars['String']['output'];
   plano: Maybe<Scalars['String']['output']>;
   processado_em: Maybe<Scalars['datetime']['output']>;
   status: Scalars['String']['output'];
@@ -107213,6 +109298,7 @@ export type Trip_Fuel_Arla_Liberado_Bool_Exp = {
   erro?: InputMaybe<String_Mssql_Comparison_Exp>;
   id_abaposto?: InputMaybe<Int_Mssql_Comparison_Exp>;
   liberado_em?: InputMaybe<Datetime_Mssql_Comparison_Exp>;
+  origem?: InputMaybe<String_Mssql_Comparison_Exp>;
   plano?: InputMaybe<String_Mssql_Comparison_Exp>;
   processado_em?: InputMaybe<Datetime_Mssql_Comparison_Exp>;
   status?: InputMaybe<String_Mssql_Comparison_Exp>;
@@ -107237,6 +109323,7 @@ export type Trip_Fuel_Arla_Liberado_Insert_Input = {
   erro?: InputMaybe<Scalars['String']['input']>;
   id_abaposto?: InputMaybe<Scalars['Int']['input']>;
   liberado_em?: InputMaybe<Scalars['datetime']['input']>;
+  origem?: InputMaybe<Scalars['String']['input']>;
   plano?: InputMaybe<Scalars['String']['input']>;
   processado_em?: InputMaybe<Scalars['datetime']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
@@ -107252,6 +109339,8 @@ export enum Trip_Fuel_Arla_Liberado_Insert_Match_Column {
   IdAbaposto = 'id_abaposto',
   /** column name */
   LiberadoEm = 'liberado_em',
+  /** column name */
+  Origem = 'origem',
   /** column name */
   Plano = 'plano',
   /** column name */
@@ -107270,6 +109359,7 @@ export type Trip_Fuel_Arla_Liberado_Max_Fields = {
   erro: Maybe<Scalars['String']['output']>;
   id_abaposto: Maybe<Scalars['Int']['output']>;
   liberado_em: Maybe<Scalars['datetime']['output']>;
+  origem: Maybe<Scalars['String']['output']>;
   plano: Maybe<Scalars['String']['output']>;
   processado_em: Maybe<Scalars['datetime']['output']>;
   status: Maybe<Scalars['String']['output']>;
@@ -107283,6 +109373,7 @@ export type Trip_Fuel_Arla_Liberado_Min_Fields = {
   erro: Maybe<Scalars['String']['output']>;
   id_abaposto: Maybe<Scalars['Int']['output']>;
   liberado_em: Maybe<Scalars['datetime']['output']>;
+  origem: Maybe<Scalars['String']['output']>;
   plano: Maybe<Scalars['String']['output']>;
   processado_em: Maybe<Scalars['datetime']['output']>;
   status: Maybe<Scalars['String']['output']>;
@@ -107304,6 +109395,7 @@ export type Trip_Fuel_Arla_Liberado_Order_By = {
   erro?: InputMaybe<Order_By>;
   id_abaposto?: InputMaybe<Order_By>;
   liberado_em?: InputMaybe<Order_By>;
+  origem?: InputMaybe<Order_By>;
   plano?: InputMaybe<Order_By>;
   processado_em?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
@@ -107325,6 +109417,8 @@ export enum Trip_Fuel_Arla_Liberado_Select_Column {
   /** column name */
   LiberadoEm = 'liberado_em',
   /** column name */
+  Origem = 'origem',
+  /** column name */
   Plano = 'plano',
   /** column name */
   ProcessadoEm = 'processado_em',
@@ -107341,6 +109435,7 @@ export type Trip_Fuel_Arla_Liberado_Set_Input = {
   erro?: InputMaybe<Scalars['String']['input']>;
   id_abaposto?: InputMaybe<Scalars['Int']['input']>;
   liberado_em?: InputMaybe<Scalars['datetime']['input']>;
+  origem?: InputMaybe<Scalars['String']['input']>;
   plano?: InputMaybe<Scalars['String']['input']>;
   processado_em?: InputMaybe<Scalars['datetime']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
@@ -107380,6 +109475,8 @@ export enum Trip_Fuel_Arla_Liberado_Update_Column {
   IdAbaposto = 'id_abaposto',
   /** column name */
   LiberadoEm = 'liberado_em',
+  /** column name */
+  Origem = 'origem',
   /** column name */
   Plano = 'plano',
   /** column name */
@@ -107834,6 +109931,7 @@ export type Trip_Fuel_View_Vinculos = {
   odometro_ajustado: Maybe<Scalars['Int']['output']>;
   odometro_previsto: Maybe<Scalars['Int']['output']>;
   odometro_realizado: Maybe<Scalars['Int']['output']>;
+  opcoes: Maybe<Scalars['String']['output']>;
   placa: Scalars['String']['output'];
   posto_id: Maybe<Scalars['Int']['output']>;
   posto_id_realizado: Maybe<Scalars['Int']['output']>;
@@ -107919,6 +110017,7 @@ export type Trip_Fuel_View_Vinculos_Bool_Exp = {
   odometro_ajustado?: InputMaybe<Int_Mssql_Comparison_Exp>;
   odometro_previsto?: InputMaybe<Int_Mssql_Comparison_Exp>;
   odometro_realizado?: InputMaybe<Int_Mssql_Comparison_Exp>;
+  opcoes?: InputMaybe<String_Mssql_Comparison_Exp>;
   placa?: InputMaybe<String_Mssql_Comparison_Exp>;
   posto_id?: InputMaybe<Int_Mssql_Comparison_Exp>;
   posto_id_realizado?: InputMaybe<Int_Mssql_Comparison_Exp>;
@@ -107977,6 +110076,7 @@ export type Trip_Fuel_View_Vinculos_Insert_Input = {
   odometro_ajustado?: InputMaybe<Scalars['Int']['input']>;
   odometro_previsto?: InputMaybe<Scalars['Int']['input']>;
   odometro_realizado?: InputMaybe<Scalars['Int']['input']>;
+  opcoes?: InputMaybe<Scalars['String']['input']>;
   placa?: InputMaybe<Scalars['String']['input']>;
   posto_id?: InputMaybe<Scalars['Int']['input']>;
   posto_id_realizado?: InputMaybe<Scalars['Int']['input']>;
@@ -108027,6 +110127,8 @@ export enum Trip_Fuel_View_Vinculos_Insert_Match_Column {
   /** column name */
   OdometroRealizado = 'odometro_realizado',
   /** column name */
+  Opcoes = 'opcoes',
+  /** column name */
   Placa = 'placa',
   /** column name */
   PostoId = 'posto_id',
@@ -108066,6 +110168,7 @@ export type Trip_Fuel_View_Vinculos_Max_Fields = {
   odometro_ajustado: Maybe<Scalars['Int']['output']>;
   odometro_previsto: Maybe<Scalars['Int']['output']>;
   odometro_realizado: Maybe<Scalars['Int']['output']>;
+  opcoes: Maybe<Scalars['String']['output']>;
   placa: Maybe<Scalars['String']['output']>;
   posto_id: Maybe<Scalars['Int']['output']>;
   posto_id_realizado: Maybe<Scalars['Int']['output']>;
@@ -108097,6 +110200,7 @@ export type Trip_Fuel_View_Vinculos_Min_Fields = {
   odometro_ajustado: Maybe<Scalars['Int']['output']>;
   odometro_previsto: Maybe<Scalars['Int']['output']>;
   odometro_realizado: Maybe<Scalars['Int']['output']>;
+  opcoes: Maybe<Scalars['String']['output']>;
   placa: Maybe<Scalars['String']['output']>;
   posto_id: Maybe<Scalars['Int']['output']>;
   posto_id_realizado: Maybe<Scalars['Int']['output']>;
@@ -108137,6 +110241,7 @@ export type Trip_Fuel_View_Vinculos_Order_By = {
   odometro_ajustado?: InputMaybe<Order_By>;
   odometro_previsto?: InputMaybe<Order_By>;
   odometro_realizado?: InputMaybe<Order_By>;
+  opcoes?: InputMaybe<Order_By>;
   placa?: InputMaybe<Order_By>;
   posto_id?: InputMaybe<Order_By>;
   posto_id_realizado?: InputMaybe<Order_By>;
@@ -108187,6 +110292,8 @@ export enum Trip_Fuel_View_Vinculos_Select_Column {
   /** column name */
   OdometroRealizado = 'odometro_realizado',
   /** column name */
+  Opcoes = 'opcoes',
+  /** column name */
   Placa = 'placa',
   /** column name */
   PostoId = 'posto_id',
@@ -108226,6 +110333,7 @@ export type Trip_Fuel_View_Vinculos_Set_Input = {
   odometro_ajustado?: InputMaybe<Scalars['Int']['input']>;
   odometro_previsto?: InputMaybe<Scalars['Int']['input']>;
   odometro_realizado?: InputMaybe<Scalars['Int']['input']>;
+  opcoes?: InputMaybe<Scalars['String']['input']>;
   placa?: InputMaybe<Scalars['String']['input']>;
   posto_id?: InputMaybe<Scalars['Int']['input']>;
   posto_id_realizado?: InputMaybe<Scalars['Int']['input']>;
@@ -108359,6 +110467,8 @@ export enum Trip_Fuel_View_Vinculos_Update_Column {
   OdometroPrevisto = 'odometro_previsto',
   /** column name */
   OdometroRealizado = 'odometro_realizado',
+  /** column name */
+  Opcoes = 'opcoes',
   /** column name */
   Placa = 'placa',
   /** column name */
@@ -108901,8 +111011,10 @@ export type Trip_Fuel_Vinculo_Liberado = {
   __typename?: 'trip_fuel_vinculo_liberado';
   erro: Maybe<Scalars['String']['output']>;
   id_abaposto: Scalars['Int']['output'];
+  justificativa: Maybe<Scalars['String']['output']>;
   lancamento_id: Maybe<Scalars['Int']['output']>;
   liberado_em: Scalars['datetime']['output'];
+  origem: Scalars['String']['output'];
   processado_em: Maybe<Scalars['datetime']['output']>;
   status: Scalars['String']['output'];
   user_name: Maybe<Scalars['String']['output']>;
@@ -108955,8 +111067,10 @@ export type Trip_Fuel_Vinculo_Liberado_Bool_Exp = {
   _or?: InputMaybe<Array<Trip_Fuel_Vinculo_Liberado_Bool_Exp>>;
   erro?: InputMaybe<String_Mssql_Comparison_Exp>;
   id_abaposto?: InputMaybe<Int_Mssql_Comparison_Exp>;
+  justificativa?: InputMaybe<String_Mssql_Comparison_Exp>;
   lancamento_id?: InputMaybe<Int_Mssql_Comparison_Exp>;
   liberado_em?: InputMaybe<Datetime_Mssql_Comparison_Exp>;
+  origem?: InputMaybe<String_Mssql_Comparison_Exp>;
   processado_em?: InputMaybe<Datetime_Mssql_Comparison_Exp>;
   status?: InputMaybe<String_Mssql_Comparison_Exp>;
   user_name?: InputMaybe<String_Mssql_Comparison_Exp>;
@@ -108982,8 +111096,10 @@ export type Trip_Fuel_Vinculo_Liberado_Inc_Input = {
 export type Trip_Fuel_Vinculo_Liberado_Insert_Input = {
   erro?: InputMaybe<Scalars['String']['input']>;
   id_abaposto?: InputMaybe<Scalars['Int']['input']>;
+  justificativa?: InputMaybe<Scalars['String']['input']>;
   lancamento_id?: InputMaybe<Scalars['Int']['input']>;
   liberado_em?: InputMaybe<Scalars['datetime']['input']>;
+  origem?: InputMaybe<Scalars['String']['input']>;
   processado_em?: InputMaybe<Scalars['datetime']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   user_name?: InputMaybe<Scalars['String']['input']>;
@@ -108998,9 +111114,13 @@ export enum Trip_Fuel_Vinculo_Liberado_Insert_Match_Column {
   /** column name */
   IdAbaposto = 'id_abaposto',
   /** column name */
+  Justificativa = 'justificativa',
+  /** column name */
   LancamentoId = 'lancamento_id',
   /** column name */
   LiberadoEm = 'liberado_em',
+  /** column name */
+  Origem = 'origem',
   /** column name */
   ProcessadoEm = 'processado_em',
   /** column name */
@@ -109018,8 +111138,10 @@ export type Trip_Fuel_Vinculo_Liberado_Max_Fields = {
   __typename?: 'trip_fuel_vinculo_liberado_max_fields';
   erro: Maybe<Scalars['String']['output']>;
   id_abaposto: Maybe<Scalars['Int']['output']>;
+  justificativa: Maybe<Scalars['String']['output']>;
   lancamento_id: Maybe<Scalars['Int']['output']>;
   liberado_em: Maybe<Scalars['datetime']['output']>;
+  origem: Maybe<Scalars['String']['output']>;
   processado_em: Maybe<Scalars['datetime']['output']>;
   status: Maybe<Scalars['String']['output']>;
   user_name: Maybe<Scalars['String']['output']>;
@@ -109032,8 +111154,10 @@ export type Trip_Fuel_Vinculo_Liberado_Min_Fields = {
   __typename?: 'trip_fuel_vinculo_liberado_min_fields';
   erro: Maybe<Scalars['String']['output']>;
   id_abaposto: Maybe<Scalars['Int']['output']>;
+  justificativa: Maybe<Scalars['String']['output']>;
   lancamento_id: Maybe<Scalars['Int']['output']>;
   liberado_em: Maybe<Scalars['datetime']['output']>;
+  origem: Maybe<Scalars['String']['output']>;
   processado_em: Maybe<Scalars['datetime']['output']>;
   status: Maybe<Scalars['String']['output']>;
   user_name: Maybe<Scalars['String']['output']>;
@@ -109054,8 +111178,10 @@ export type Trip_Fuel_Vinculo_Liberado_Mutation_Response = {
 export type Trip_Fuel_Vinculo_Liberado_Order_By = {
   erro?: InputMaybe<Order_By>;
   id_abaposto?: InputMaybe<Order_By>;
+  justificativa?: InputMaybe<Order_By>;
   lancamento_id?: InputMaybe<Order_By>;
   liberado_em?: InputMaybe<Order_By>;
+  origem?: InputMaybe<Order_By>;
   processado_em?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
   user_name?: InputMaybe<Order_By>;
@@ -109075,9 +111201,13 @@ export enum Trip_Fuel_Vinculo_Liberado_Select_Column {
   /** column name */
   IdAbaposto = 'id_abaposto',
   /** column name */
+  Justificativa = 'justificativa',
+  /** column name */
   LancamentoId = 'lancamento_id',
   /** column name */
   LiberadoEm = 'liberado_em',
+  /** column name */
+  Origem = 'origem',
   /** column name */
   ProcessadoEm = 'processado_em',
   /** column name */
@@ -109094,8 +111224,10 @@ export enum Trip_Fuel_Vinculo_Liberado_Select_Column {
 export type Trip_Fuel_Vinculo_Liberado_Set_Input = {
   erro?: InputMaybe<Scalars['String']['input']>;
   id_abaposto?: InputMaybe<Scalars['Int']['input']>;
+  justificativa?: InputMaybe<Scalars['String']['input']>;
   lancamento_id?: InputMaybe<Scalars['Int']['input']>;
   liberado_em?: InputMaybe<Scalars['datetime']['input']>;
+  origem?: InputMaybe<Scalars['String']['input']>;
   processado_em?: InputMaybe<Scalars['datetime']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   user_name?: InputMaybe<Scalars['String']['input']>;
@@ -109142,9 +111274,13 @@ export enum Trip_Fuel_Vinculo_Liberado_Update_Column {
   /** column name */
   IdAbaposto = 'id_abaposto',
   /** column name */
+  Justificativa = 'justificativa',
+  /** column name */
   LancamentoId = 'lancamento_id',
   /** column name */
   LiberadoEm = 'liberado_em',
+  /** column name */
+  Origem = 'origem',
   /** column name */
   ProcessadoEm = 'processado_em',
   /** column name */
@@ -124052,14 +126188,14 @@ export type GetVinculosAbastecimentoQueryVariables = Exact<{
 }>;
 
 
-export type GetVinculosAbastecimentoQuery = { __typename?: 'query_root', trip_fuel_view_vinculos: Array<{ __typename?: 'trip_fuel_view_vinculos', viagem_abastecimento_id: number, viagem_id: number, placa: string, numviag: string, sequencia: number | null, posto_id: number | null, nome_posto: string | null, litros_previsto: number | null, odometro_previsto: number | null, odometro_ajustado: number | null, id_abaposto: number | null, data_abastecimento: string | null, posto_id_realizado: number | null, litros_realizado: number | null, odometro_realizado: number | null, dif_km: number | null, dif_litros: number | null, candidatos: number, viagens_abertas: number, decisao: string, motivo: string | null, dry_run: boolean, created_at: string, verificado_em: string, status_legado: string | null, id_abaposto_legado: number | null, comparacao: string }> };
+export type GetVinculosAbastecimentoQuery = { __typename?: 'query_root', trip_fuel_view_vinculos: Array<{ __typename?: 'trip_fuel_view_vinculos', viagem_abastecimento_id: number, viagem_id: number, placa: string, numviag: string, sequencia: number | null, posto_id: number | null, nome_posto: string | null, litros_previsto: number | null, odometro_previsto: number | null, odometro_ajustado: number | null, id_abaposto: number | null, data_abastecimento: string | null, posto_id_realizado: number | null, litros_realizado: number | null, odometro_realizado: number | null, dif_km: number | null, dif_litros: number | null, candidatos: number, viagens_abertas: number, decisao: string, motivo: string | null, dry_run: boolean, created_at: string, verificado_em: string, status_legado: string | null, id_abaposto_legado: number | null, comparacao: string, opcoes: string | null }> };
 
 export type GetLiberacoesQueryVariables = Exact<{
   ids: Array<Scalars['Int']['input']> | Scalars['Int']['input'];
 }>;
 
 
-export type GetLiberacoesQuery = { __typename?: 'query_root', trip_fuel_vinculo_liberado: Array<{ __typename?: 'trip_fuel_vinculo_liberado', viagem_abastecimento_id: number, id_abaposto: number, user_name: string | null, liberado_em: string, status: string, erro: string | null, processado_em: string | null, lancamento_id: number | null }> };
+export type GetLiberacoesQuery = { __typename?: 'query_root', trip_fuel_vinculo_liberado: Array<{ __typename?: 'trip_fuel_vinculo_liberado', viagem_abastecimento_id: number, id_abaposto: number, user_name: string | null, liberado_em: string, status: string, erro: string | null, processado_em: string | null, lancamento_id: number | null, origem: string, justificativa: string | null }> };
 
 export type InsertLiberacaoMutationVariables = Exact<{
   data: Trip_Fuel_Vinculo_Liberado_Insert_Input;
@@ -124088,7 +126224,7 @@ export type GetLiberacoesArlaQueryVariables = Exact<{
 }>;
 
 
-export type GetLiberacoesArlaQuery = { __typename?: 'query_root', trip_fuel_arla_liberado: Array<{ __typename?: 'trip_fuel_arla_liberado', id_abaposto: number, user_name: string | null, liberado_em: string, status: string, erro: string | null, processado_em: string | null, plano: string | null }> };
+export type GetLiberacoesArlaQuery = { __typename?: 'query_root', trip_fuel_arla_liberado: Array<{ __typename?: 'trip_fuel_arla_liberado', id_abaposto: number, user_name: string | null, liberado_em: string, status: string, erro: string | null, processado_em: string | null, plano: string | null, origem: string }> };
 
 export type InsertLiberacaoArlaMutationVariables = Exact<{
   data: Trip_Fuel_Arla_Liberado_Insert_Input;
@@ -124110,11 +126246,11 @@ export const ProfilePermissionFragmentDoc = {"kind":"Document","definitions":[{"
 export const SignInDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SignIn"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"email"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"password"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"admin_signin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"email"},"value":{"kind":"Variable","name":{"kind":"Name","value":"email"}}},{"kind":"Argument","name":{"kind":"Name","value":"password"},"value":{"kind":"Variable","name":{"kind":"Name","value":"password"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"admin_uuid"}},{"kind":"Field","name":{"kind":"Name","value":"token"}},{"kind":"Field","name":{"kind":"Name","value":"refresh_token"}}]}}]}}]} as unknown as DocumentNode<SignInQuery, SignInQueryVariables>;
 export const GetAdminDataDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAdminData"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"uuid"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"uuid"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"admin_by_pk"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"uuid"},"value":{"kind":"Variable","name":{"kind":"Name","value":"uuid"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"User"}}]}},{"kind":"Field","name":{"kind":"Name","value":"admin_fk_profile"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"admin_uuid"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_eq"},"value":{"kind":"Variable","name":{"kind":"Name","value":"uuid"}}}]}},{"kind":"ObjectField","name":{"kind":"Name","value":"deleted_at"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_is_null"},"value":{"kind":"BooleanValue","value":true}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"profile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"profile_permissions"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"deleted_at"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_is_null"},"value":{"kind":"BooleanValue","value":true}}]}},{"kind":"ObjectField","name":{"kind":"Name","value":"module_permission"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"module_name"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"ListValue","values":[{"kind":"StringValue","value":"trip_fuel","block":false}]}}]}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"ProfilePermission"}}]}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"User"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"admin"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"uuid"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"avatar_url"}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ProfilePermission"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"profile_permission"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"uuid"}},{"kind":"Field","name":{"kind":"Name","value":"profile_uuid"}},{"kind":"Field","name":{"kind":"Name","value":"action"}},{"kind":"Field","name":{"kind":"Name","value":"deleted_at"}}]}}]} as unknown as DocumentNode<GetAdminDataQuery, GetAdminDataQueryVariables>;
 export const RefreshTokenDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"RefreshToken"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"refresh_token"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"get_refresh_token"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"refresh_token"},"value":{"kind":"Variable","name":{"kind":"Name","value":"refresh_token"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"token"}}]}}]}}]} as unknown as DocumentNode<RefreshTokenQuery, RefreshTokenQueryVariables>;
-export const GetVinculosAbastecimentoDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetVinculosAbastecimento"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"desde"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"datetime"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trip_fuel_view_vinculos"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"verificado_em"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_gte"},"value":{"kind":"Variable","name":{"kind":"Name","value":"desde"}}}]}}]}},{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"verificado_em"},"value":{"kind":"EnumValue","value":"desc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"viagem_abastecimento_id"}},{"kind":"Field","name":{"kind":"Name","value":"viagem_id"}},{"kind":"Field","name":{"kind":"Name","value":"placa"}},{"kind":"Field","name":{"kind":"Name","value":"numviag"}},{"kind":"Field","name":{"kind":"Name","value":"sequencia"}},{"kind":"Field","name":{"kind":"Name","value":"posto_id"}},{"kind":"Field","name":{"kind":"Name","value":"nome_posto"}},{"kind":"Field","name":{"kind":"Name","value":"litros_previsto"}},{"kind":"Field","name":{"kind":"Name","value":"odometro_previsto"}},{"kind":"Field","name":{"kind":"Name","value":"odometro_ajustado"}},{"kind":"Field","name":{"kind":"Name","value":"id_abaposto"}},{"kind":"Field","name":{"kind":"Name","value":"data_abastecimento"}},{"kind":"Field","name":{"kind":"Name","value":"posto_id_realizado"}},{"kind":"Field","name":{"kind":"Name","value":"litros_realizado"}},{"kind":"Field","name":{"kind":"Name","value":"odometro_realizado"}},{"kind":"Field","name":{"kind":"Name","value":"dif_km"}},{"kind":"Field","name":{"kind":"Name","value":"dif_litros"}},{"kind":"Field","name":{"kind":"Name","value":"candidatos"}},{"kind":"Field","name":{"kind":"Name","value":"viagens_abertas"}},{"kind":"Field","name":{"kind":"Name","value":"decisao"}},{"kind":"Field","name":{"kind":"Name","value":"motivo"}},{"kind":"Field","name":{"kind":"Name","value":"dry_run"}},{"kind":"Field","name":{"kind":"Name","value":"created_at"}},{"kind":"Field","name":{"kind":"Name","value":"verificado_em"}},{"kind":"Field","name":{"kind":"Name","value":"status_legado"}},{"kind":"Field","name":{"kind":"Name","value":"id_abaposto_legado"}},{"kind":"Field","name":{"kind":"Name","value":"comparacao"}}]}}]}}]} as unknown as DocumentNode<GetVinculosAbastecimentoQuery, GetVinculosAbastecimentoQueryVariables>;
-export const GetLiberacoesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetLiberacoes"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trip_fuel_vinculo_liberado"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"viagem_abastecimento_id"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"viagem_abastecimento_id"}},{"kind":"Field","name":{"kind":"Name","value":"id_abaposto"}},{"kind":"Field","name":{"kind":"Name","value":"user_name"}},{"kind":"Field","name":{"kind":"Name","value":"liberado_em"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"erro"}},{"kind":"Field","name":{"kind":"Name","value":"processado_em"}},{"kind":"Field","name":{"kind":"Name","value":"lancamento_id"}}]}}]}}]} as unknown as DocumentNode<GetLiberacoesQuery, GetLiberacoesQueryVariables>;
+export const GetVinculosAbastecimentoDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetVinculosAbastecimento"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"desde"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"datetime"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trip_fuel_view_vinculos"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"verificado_em"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_gte"},"value":{"kind":"Variable","name":{"kind":"Name","value":"desde"}}}]}}]}},{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"verificado_em"},"value":{"kind":"EnumValue","value":"desc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"viagem_abastecimento_id"}},{"kind":"Field","name":{"kind":"Name","value":"viagem_id"}},{"kind":"Field","name":{"kind":"Name","value":"placa"}},{"kind":"Field","name":{"kind":"Name","value":"numviag"}},{"kind":"Field","name":{"kind":"Name","value":"sequencia"}},{"kind":"Field","name":{"kind":"Name","value":"posto_id"}},{"kind":"Field","name":{"kind":"Name","value":"nome_posto"}},{"kind":"Field","name":{"kind":"Name","value":"litros_previsto"}},{"kind":"Field","name":{"kind":"Name","value":"odometro_previsto"}},{"kind":"Field","name":{"kind":"Name","value":"odometro_ajustado"}},{"kind":"Field","name":{"kind":"Name","value":"id_abaposto"}},{"kind":"Field","name":{"kind":"Name","value":"data_abastecimento"}},{"kind":"Field","name":{"kind":"Name","value":"posto_id_realizado"}},{"kind":"Field","name":{"kind":"Name","value":"litros_realizado"}},{"kind":"Field","name":{"kind":"Name","value":"odometro_realizado"}},{"kind":"Field","name":{"kind":"Name","value":"dif_km"}},{"kind":"Field","name":{"kind":"Name","value":"dif_litros"}},{"kind":"Field","name":{"kind":"Name","value":"candidatos"}},{"kind":"Field","name":{"kind":"Name","value":"viagens_abertas"}},{"kind":"Field","name":{"kind":"Name","value":"decisao"}},{"kind":"Field","name":{"kind":"Name","value":"motivo"}},{"kind":"Field","name":{"kind":"Name","value":"dry_run"}},{"kind":"Field","name":{"kind":"Name","value":"created_at"}},{"kind":"Field","name":{"kind":"Name","value":"verificado_em"}},{"kind":"Field","name":{"kind":"Name","value":"status_legado"}},{"kind":"Field","name":{"kind":"Name","value":"id_abaposto_legado"}},{"kind":"Field","name":{"kind":"Name","value":"comparacao"}},{"kind":"Field","name":{"kind":"Name","value":"opcoes"}}]}}]}}]} as unknown as DocumentNode<GetVinculosAbastecimentoQuery, GetVinculosAbastecimentoQueryVariables>;
+export const GetLiberacoesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetLiberacoes"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trip_fuel_vinculo_liberado"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"viagem_abastecimento_id"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"viagem_abastecimento_id"}},{"kind":"Field","name":{"kind":"Name","value":"id_abaposto"}},{"kind":"Field","name":{"kind":"Name","value":"user_name"}},{"kind":"Field","name":{"kind":"Name","value":"liberado_em"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"erro"}},{"kind":"Field","name":{"kind":"Name","value":"processado_em"}},{"kind":"Field","name":{"kind":"Name","value":"lancamento_id"}},{"kind":"Field","name":{"kind":"Name","value":"origem"}},{"kind":"Field","name":{"kind":"Name","value":"justificativa"}}]}}]}}]} as unknown as DocumentNode<GetLiberacoesQuery, GetLiberacoesQueryVariables>;
 export const InsertLiberacaoDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"InsertLiberacao"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"trip_fuel_vinculo_liberado_insert_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_trip_fuel_vinculo_liberado"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"objects"},"value":{"kind":"ListValue","values":[{"kind":"Variable","name":{"kind":"Name","value":"data"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"}}]}}]}}]} as unknown as DocumentNode<InsertLiberacaoMutation, InsertLiberacaoMutationVariables>;
 export const DeleteLiberacaoDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteLiberacao"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"status"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete_trip_fuel_vinculo_liberado"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"viagem_abastecimento_id"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_eq"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"ObjectField","name":{"kind":"Name","value":"status"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"status"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"}}]}}]}}]} as unknown as DocumentNode<DeleteLiberacaoMutation, DeleteLiberacaoMutationVariables>;
 export const GetVinculosArlaDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetVinculosArla"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"desde"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"datetime"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trip_fuel_vinculo_arla"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"verificado_em"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_gte"},"value":{"kind":"Variable","name":{"kind":"Name","value":"desde"}}}]}}]}},{"kind":"Argument","name":{"kind":"Name","value":"order_by"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"verificado_em"},"value":{"kind":"EnumValue","value":"desc"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id_abaposto"}},{"kind":"Field","name":{"kind":"Name","value":"viagem_id"}},{"kind":"Field","name":{"kind":"Name","value":"placa"}},{"kind":"Field","name":{"kind":"Name","value":"numviag"}},{"kind":"Field","name":{"kind":"Name","value":"data_abastecimento"}},{"kind":"Field","name":{"kind":"Name","value":"codposto"}},{"kind":"Field","name":{"kind":"Name","value":"litros"}},{"kind":"Field","name":{"kind":"Name","value":"odometro"}},{"kind":"Field","name":{"kind":"Name","value":"ultimo_odometro"}},{"kind":"Field","name":{"kind":"Name","value":"valor"}},{"kind":"Field","name":{"kind":"Name","value":"percentual"}},{"kind":"Field","name":{"kind":"Name","value":"diesel_mesma_parada"}},{"kind":"Field","name":{"kind":"Name","value":"diesel_vinculado"}},{"kind":"Field","name":{"kind":"Name","value":"decisao"}},{"kind":"Field","name":{"kind":"Name","value":"motivo"}},{"kind":"Field","name":{"kind":"Name","value":"dry_run"}},{"kind":"Field","name":{"kind":"Name","value":"created_at"}},{"kind":"Field","name":{"kind":"Name","value":"verificado_em"}}]}}]}}]} as unknown as DocumentNode<GetVinculosArlaQuery, GetVinculosArlaQueryVariables>;
-export const GetLiberacoesArlaDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetLiberacoesArla"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trip_fuel_arla_liberado"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id_abaposto"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id_abaposto"}},{"kind":"Field","name":{"kind":"Name","value":"user_name"}},{"kind":"Field","name":{"kind":"Name","value":"liberado_em"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"erro"}},{"kind":"Field","name":{"kind":"Name","value":"processado_em"}},{"kind":"Field","name":{"kind":"Name","value":"plano"}}]}}]}}]} as unknown as DocumentNode<GetLiberacoesArlaQuery, GetLiberacoesArlaQueryVariables>;
+export const GetLiberacoesArlaDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetLiberacoesArla"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"ids"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"trip_fuel_arla_liberado"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id_abaposto"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"ids"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id_abaposto"}},{"kind":"Field","name":{"kind":"Name","value":"user_name"}},{"kind":"Field","name":{"kind":"Name","value":"liberado_em"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"erro"}},{"kind":"Field","name":{"kind":"Name","value":"processado_em"}},{"kind":"Field","name":{"kind":"Name","value":"plano"}},{"kind":"Field","name":{"kind":"Name","value":"origem"}}]}}]}}]} as unknown as DocumentNode<GetLiberacoesArlaQuery, GetLiberacoesArlaQueryVariables>;
 export const InsertLiberacaoArlaDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"InsertLiberacaoArla"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"trip_fuel_arla_liberado_insert_input"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insert_trip_fuel_arla_liberado"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"objects"},"value":{"kind":"ListValue","values":[{"kind":"Variable","name":{"kind":"Name","value":"data"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"}}]}}]}}]} as unknown as DocumentNode<InsertLiberacaoArlaMutation, InsertLiberacaoArlaMutationVariables>;
 export const DeleteLiberacaoArlaDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteLiberacaoArla"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"status"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete_trip_fuel_arla_liberado"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"id_abaposto"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_eq"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}},{"kind":"ObjectField","name":{"kind":"Name","value":"status"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"status"}}}]}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affected_rows"}}]}}]}}]} as unknown as DocumentNode<DeleteLiberacaoArlaMutation, DeleteLiberacaoArlaMutationVariables>;

@@ -1,4 +1,5 @@
 import { DateRange } from '@fluxu-labs/lib';
+import { z } from 'zod/v4';
 import { endOfDay, startOfDay, subDays } from 'date-fns';
 import {
   DeleteLiberacaoArlaDocument,
@@ -25,15 +26,27 @@ import { apolloClient } from 'src/utils/apollo';
 // the bot runs every 15 min: a minute is enough to follow it
 export const POLL_MS = 60_000;
 
-/** What the person has to look at, first. */
-export type Filtro = 'para_liberar' | 'excecoes' | 'liberados' | 'todos';
+/**
+ * What the person has to look at, first. The bot releases its own "vincular"
+ * decisions (automatic mode, trip_fuel.bot_controle.automatico): people only
+ * look at the exceptions.
+ */
+export type Filtro = 'excecoes' | 'lancados' | 'excecoes_liberadas' | 'todos';
 
 export const FILTRO_LABELS: Record<Filtro, string> = {
-  para_liberar: 'Para liberar',
   excecoes: 'Exceções',
-  liberados: 'Liberados',
+  lancados: 'Lançados pelo bot',
+  excecoes_liberadas: 'Exceções liberadas',
   todos: 'Todos',
 };
+
+/** trip_fuel.vinculo_liberado.origem / arla_liberado.origem */
+export type LiberacaoOrigem = 'manual' | 'automatico' | 'excecao';
+
+/** Where a release goes: written by the bot on its own, or an exception. */
+export const liberacaoDeExcecao = (
+  liberacao: { origem: string } | undefined,
+): boolean => liberacao?.origem === 'excecao';
 
 export const ultimos7Dias = (): DateRange => ({
   start: startOfDay(subDays(new Date(), 6)),
@@ -96,6 +109,55 @@ export const MOTIVO_LABELS: Record<string, string> = {
   viagem_anterior_aberta: 'A placa tem uma viagem aberta mais antiga',
 };
 
+/**
+ * The exceptions someone may release to the bot, as MOTIVOS_LIBERAVEIS in
+ * frota-automacao-api/src/services/vinculo/liberacao.ts: all have a fueling
+ * at the forecast's station, written as the screen writes it.
+ */
+export const MOTIVOS_LIBERAVEIS = [
+  'odometro_fora',
+  'litros_acima',
+  'acima_tanque',
+  'varios_candidatos',
+];
+
+/** What is missing for the other exceptions: fixed on the legacy screen. */
+export const O_QUE_FALTA: Record<string, string> = {
+  posto_diferente:
+    'O abastecimento foi em outro posto. Troque o posto do previsto na tela; na próxima execução o bot decide de novo.',
+  sem_odometro_previsto:
+    'O previsto está sem odômetro. Corrija o previsto ou vincule pela tela.',
+};
+
+/**
+ * Above this difference of liters the screen asks for a justification
+ * (frota-automacao-api TOLERANCIA_LITROS; the screen rounds the difference).
+ */
+export const TOLERANCIA_LITROS = 30;
+
+export const precisaJustificativa = (difLitros: number | null): boolean =>
+  difLitros !== null && Math.round(Math.abs(difLitros)) >= TOLERANCIA_LITROS;
+
+/** A fueling the person may pick when there is more than one candidate. */
+export type Opcao = {
+  id: number;
+  data: string;
+  litros: number;
+  odometro: number | null;
+  difKm: number | null;
+  difLitros: number | null;
+};
+
+/** trip_fuel.vinculo.opcoes: JSON, filled only for varios_candidatos. */
+export const parseOpcoes = (opcoes: string | null | undefined): Opcao[] => {
+  if (!opcoes) return [];
+  try {
+    return JSON.parse(opcoes) as Opcao[];
+  } catch {
+    return [];
+  }
+};
+
 /** trip_fuel.vinculo_liberado.status, set by the bot. */
 export type LiberacaoStatus =
   | 'liberado'
@@ -140,7 +202,11 @@ export const liberacaoEncerrada = (
   liberacao: Pick<Liberacao, 'status'> | undefined,
 ) => liberacao?.status === 'erro' || liberacao?.status === 'recusado';
 
-/** A link the bot would write and nobody released yet (or again). */
+/**
+ * A link the bot would write and nobody released yet (or again). With the
+ * automatic mode the bot releases it itself; the button stays for when the
+ * mode is off.
+ */
 export const podeLiberar = (
   vinculo: Vinculo,
   liberacao: Liberacao | undefined,
@@ -149,6 +215,43 @@ export const podeLiberar = (
   vinculo.decisao === 'vincular' &&
   vinculo.comparacao === 'pendente' &&
   vinculo.id_abaposto !== null;
+
+/** An exception the person may release to the bot (or again). */
+export const podeLiberarExcecao = (
+  vinculo: Vinculo,
+  liberacao: Liberacao | undefined,
+): boolean =>
+  (!liberacao || liberacaoEncerrada(liberacao)) &&
+  vinculo.decisao === 'excecao' &&
+  vinculo.comparacao === 'pendente' &&
+  MOTIVOS_LIBERAVEIS.includes(vinculo.motivo ?? '') &&
+  vinculo.id_abaposto !== null;
+
+/** The form to release an exception: the fueling and, if needed, why. */
+export const makeLiberarExcecaoSchema = (opcoes: Opcao[]) =>
+  z
+    .object({
+      id_abaposto: z.string().nonempty('Escolha o abastecimento'),
+      justificativa: z.string().nullable(),
+    })
+    .superRefine((data, ctx) => {
+      const opcao = opcoes.find((o) => String(o.id) === data.id_abaposto);
+      if (
+        opcao &&
+        precisaJustificativa(opcao.difLitros) &&
+        !data.justificativa?.trim()
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['justificativa'],
+          message: `A diferença passa de ${TOLERANCIA_LITROS} L: a tela pede justificativa`,
+        });
+      }
+    });
+
+export type LiberarExcecaoFormData = z.infer<
+  ReturnType<typeof makeLiberarExcecaoSchema>
+>;
 
 // ----------------------------------------------------------------------
 
@@ -173,6 +276,49 @@ export const liberacaoService = {
         data: {
           viagem_abastecimento_id: vinculo.viagem_abastecimento_id,
           id_abaposto: vinculo.id_abaposto,
+          user_name,
+        },
+      },
+    });
+  },
+
+  /**
+   * releases an exception: the fueling picked (the one the bot points to, or
+   * one of the candidates) and the justification typed. A release that ended
+   * in error or refused is dropped first
+   */
+  liberarExcecao: async ({
+    vinculo,
+    id_abaposto,
+    justificativa,
+    user_name,
+  }: {
+    vinculo: Vinculo;
+    id_abaposto: number;
+    justificativa: string | null;
+    user_name: string;
+  }) => {
+    await apolloClient.mutate<
+      DeleteLiberacaoMutation,
+      DeleteLiberacaoMutationVariables
+    >({
+      mutation: DeleteLiberacaoDocument,
+      variables: {
+        id: vinculo.viagem_abastecimento_id,
+        status: ['erro', 'recusado'],
+      },
+    });
+    await apolloClient.mutate<
+      InsertLiberacaoMutation,
+      InsertLiberacaoMutationVariables
+    >({
+      mutation: InsertLiberacaoDocument,
+      variables: {
+        data: {
+          viagem_abastecimento_id: vinculo.viagem_abastecimento_id,
+          id_abaposto,
+          justificativa: justificativa?.trim() || null,
+          origem: 'excecao',
           user_name,
         },
       },
@@ -237,6 +383,36 @@ export const MOTIVO_ARLA_LABELS: Record<string, string> = {
   sem_valor: 'Abastecimento sem valor',
 };
 
+/**
+ * The ARLA exceptions someone may release to the bot, as
+ * MOTIVOS_ARLA_LIBERAVEIS in frota-automacao-api/src/services/arla/gravacao.ts:
+ * the bot only reaches them once the ARLA has a trip, odometer and value.
+ */
+export const MOTIVOS_ARLA_LIBERAVEIS = [
+  'varios_arla',
+  'litros_acima',
+  'odometro_menor',
+];
+
+/** What is missing for the other ARLA exceptions. */
+export const O_QUE_FALTA_ARLA: Record<string, string> = {
+  sem_odometro: 'O abastecimento está sem odômetro: lance pela tela.',
+  sem_valor: 'O abastecimento está sem valor: lance pela tela.',
+  sem_viagem_diesel:
+    'O bot não achou a viagem do diesel da mesma parada: lance pela tela escolhendo a viagem.',
+  sem_viagem_periodo:
+    'Nenhuma viagem da placa começou antes do abastecimento: lance pela tela escolhendo a viagem.',
+};
+
+/** An ARLA exception the person may release to the bot (or again). */
+export const podeLiberarExcecaoArla = (
+  arla: Arla,
+  liberacao: LiberacaoArla | undefined,
+): boolean =>
+  (!liberacao || liberacaoEncerrada(liberacao)) &&
+  arla.decisao === 'excecao' &&
+  MOTIVOS_ARLA_LIBERAVEIS.includes(arla.motivo ?? '');
+
 /** An ARLA the bot would write and nobody released yet (or again). */
 export const podeLiberarArla = (
   arla: Arla,
@@ -247,13 +423,21 @@ export const podeLiberarArla = (
 export const liberacaoArlaService = {
   // status and liberado_em take the table's defaults, and user_uuid is set by
   // Hasura from the session
-  liberar: async ({ arla, user_name }: { arla: Arla; user_name: string }) => {
+  liberar: async ({
+    arla,
+    user_name,
+    origem = 'manual',
+  }: {
+    arla: Arla;
+    user_name: string;
+    origem?: Exclude<LiberacaoOrigem, 'automatico'>;
+  }) => {
     await apolloClient.mutate<
       InsertLiberacaoArlaMutation,
       InsertLiberacaoArlaMutationVariables
     >({
       mutation: InsertLiberacaoArlaDocument,
-      variables: { data: { id_abaposto: arla.id_abaposto, user_name } },
+      variables: { data: { id_abaposto: arla.id_abaposto, user_name, origem } },
     });
   },
 
@@ -275,9 +459,11 @@ export const liberacaoArlaService = {
   liberarDeNovo: async ({
     arla,
     user_name,
+    origem = 'manual',
   }: {
     arla: Arla;
     user_name: string;
+    origem?: Exclude<LiberacaoOrigem, 'automatico'>;
   }) => {
     await apolloClient.mutate<
       DeleteLiberacaoArlaMutation,
@@ -286,7 +472,7 @@ export const liberacaoArlaService = {
       mutation: DeleteLiberacaoArlaDocument,
       variables: { id: arla.id_abaposto, status: ['erro', 'recusado'] },
     });
-    await liberacaoArlaService.liberar({ arla, user_name });
+    await liberacaoArlaService.liberar({ arla, user_name, origem });
   },
 };
 

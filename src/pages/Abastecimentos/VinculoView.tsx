@@ -2,8 +2,12 @@ import {
   Chip,
   errorHandler,
   PanelBase,
+  RHFRadioGroupInput,
+  RHFTextAreaInput,
   Scrollable,
   toast,
+  useForm,
+  zodResolver,
 } from '@fluxu-labs/lib';
 import {
   Alert,
@@ -14,7 +18,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { format } from 'date-fns';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { DataItem } from 'src/components/DataItem';
 import { useAuthContext } from 'src/hooks/useAuthContext';
 import {
@@ -31,8 +35,15 @@ import {
   LIBERACAO_LABELS,
   liberacaoService,
   LiberacaoStatus,
+  LiberarExcecaoFormData,
+  makeLiberarExcecaoSchema,
   MOTIVO_LABELS,
+  O_QUE_FALTA,
+  Opcao,
+  parseOpcoes,
   podeLiberar,
+  podeLiberarExcecao,
+  precisaJustificativa,
   Vinculo,
 } from './utils';
 
@@ -44,6 +55,27 @@ const formatData = (value: string | null) =>
 /** The fueling as the operator finds it on the legacy screen (not its id). */
 const descreverAbastecimento = (vinculo: Vinculo) =>
   `${formatData(vinculo.data_abastecimento) ?? '-'} · ${formatNumero(vinculo.litros_realizado, 'L')} · odômetro ${formatNumero(vinculo.odometro_realizado, 'km')}`;
+
+const descreverOpcao = (opcao: Opcao) =>
+  `${formatData(opcao.data) ?? '-'} · ${formatNumero(opcao.litros, 'L')} (${formatNumero(opcao.difLitros, 'L', { sinal: true })}) · odômetro ${formatNumero(opcao.odometro, 'km')} (${formatNumero(opcao.difKm, 'km', { sinal: true })})`;
+
+/** What may be released: the candidates, or the one fueling the bot points to. */
+const getOpcoesLiberacao = (vinculo: Vinculo): Opcao[] => {
+  if (vinculo.motivo === 'varios_candidatos') {
+    return parseOpcoes(vinculo.opcoes);
+  }
+  if (vinculo.id_abaposto === null) return [];
+  return [
+    {
+      id: vinculo.id_abaposto,
+      data: vinculo.data_abastecimento ?? '',
+      litros: vinculo.litros_realizado ?? 0,
+      odometro: vinculo.odometro_realizado,
+      difKm: vinculo.dif_km,
+      difLitros: vinculo.dif_litros,
+    },
+  ];
+};
 
 // ----------------------------------------------------------------------
 
@@ -89,13 +121,25 @@ export function VinculoView({
           </Alert>
         )}
 
-        {(!!liberacao || podeLiberar(vinculo, liberacao)) && (
+        {(!!liberacao ||
+          podeLiberar(vinculo, liberacao) ||
+          podeLiberarExcecao(vinculo, liberacao)) && (
           <LiberacaoSection
             vinculo={vinculo}
             liberacao={liberacao}
             onChanged={onChanged}
           />
         )}
+
+        {/* the exceptions the bot cannot write: what to do on the screen */}
+        {decisao === 'excecao' &&
+          comparacao === 'pendente' &&
+          !!O_QUE_FALTA[vinculo.motivo ?? ''] && (
+            <Alert severity="info">
+              <AlertTitle>Resolver na tela</AlertTitle>
+              {O_QUE_FALTA[vinculo.motivo ?? '']}
+            </Alert>
+          )}
 
         <PanelBase.Section title="Decisão do bot">
           <Stack sx={{ gap: 1 }}>
@@ -292,6 +336,14 @@ function LiberacaoSection({
       'Liberação cancelada.',
     );
 
+  if (!liberacao && podeLiberarExcecao(vinculo, liberacao)) {
+    return (
+      <PanelBase.Section title="Liberar exceção para o bot">
+        <LiberarExcecaoForm vinculo={vinculo} onChanged={onChanged} />
+      </PanelBase.Section>
+    );
+  }
+
   if (!liberacao) {
     return (
       <PanelBase.Section title="Liberar para o bot">
@@ -354,6 +406,10 @@ function LiberacaoSection({
             {liberacao.erro}
           </Alert>
         )}
+        {/* ended without writing: the exception can be released again */}
+        {podeLiberarExcecao(vinculo, liberacao) && (
+          <LiberarExcecaoForm vinculo={vinculo} onChanged={onChanged} />
+        )}
         <Stack sx={{ flexDirection: 'row', gap: 1 }}>
           <DataItem
             label="Liberado por"
@@ -382,10 +438,118 @@ function LiberacaoSection({
             sx={{ flex: 1 }}
           />
         </Stack>
+        {!!liberacao.justificativa && (
+          <DataItem label="Justificativa" value={liberacao.justificativa} />
+        )}
         {liberacao.lancamento_id !== null && (
           <DataItem label="Lançamento" value={liberacao.lancamento_id} />
         )}
       </Stack>
     </PanelBase.Section>
+  );
+}
+
+// ----------------------------------------------------------------------
+
+/**
+ * Releases an exception: the bot writes it as the screen would, checking
+ * again before writing. With more than one candidate the person picks the
+ * fueling; above the liters' tolerance the screen asks for a justification.
+ */
+function LiberarExcecaoForm({
+  vinculo,
+  onChanged,
+}: {
+  vinculo: Vinculo;
+  onChanged: () => void;
+}) {
+  const { user } = useAuthContext();
+  const opcoes = useMemo(() => getOpcoesLiberacao(vinculo), [vinculo]);
+
+  const methods = useForm<LiberarExcecaoFormData>({
+    resolver: zodResolver(makeLiberarExcecaoSchema(opcoes)),
+    defaultValues: {
+      id_abaposto: opcoes.length === 1 ? String(opcoes[0].id) : '',
+      justificativa: '',
+    },
+  });
+  const {
+    control,
+    handleSubmit,
+    watch,
+    formState: { isSubmitting },
+  } = methods;
+
+  const escolhida = opcoes.find((o) => String(o.id) === watch('id_abaposto'));
+
+  const onSubmit = async (data: LiberarExcecaoFormData) => {
+    try {
+      await liberacaoService.liberarExcecao({
+        vinculo,
+        id_abaposto: Number(data.id_abaposto),
+        justificativa: precisaJustificativa(escolhida?.difLitros ?? null)
+          ? data.justificativa
+          : null,
+        user_name: user?.name ?? '',
+      });
+      toast.success('Exceção liberada para o bot.');
+    } catch (error) {
+      errorHandler({ error });
+    }
+    onChanged();
+  };
+
+  if (opcoes.length === 0) {
+    return (
+      <Alert severity="warning">
+        O bot não guardou os abastecimentos candidatos ainda: espere a próxima
+        execução.
+      </Alert>
+    );
+  }
+
+  return (
+    <Stack sx={{ gap: 1.5, alignItems: 'flex-start' }}>
+      <Typography sx={{ color: 'text.secondary' }}>
+        {opcoes.length === 1
+          ? `O bot vincula o abastecimento de ${descreverOpcao(opcoes[0])}, mesmo fora da regra.`
+          : 'Escolha qual abastecimento o bot vincula.'}{' '}
+        Antes de gravar ele confere de novo; se o previsto mudar, a liberação
+        é recusada.
+        {vinculo.motivo === 'odometro_fora' &&
+          ' O odômetro dos próximos previstos da viagem é ajustado pela diferença, como a tela faz.'}
+      </Typography>
+
+      {opcoes.length > 1 && (
+        <RHFRadioGroupInput
+          control={control}
+          name="id_abaposto"
+          label="Abastecimento"
+          options={opcoes.map((o) => ({
+            value: String(o.id),
+            label: descreverOpcao(o),
+          }))}
+        />
+      )}
+
+      {precisaJustificativa(escolhida?.difLitros ?? null) && (
+        <RHFTextAreaInput
+          control={control}
+          name="justificativa"
+          label="Justificativa (vai para o previsto, como na tela)"
+          placeholder="Ex.: lavou o tanque"
+          sx={{ width: '100%' }}
+        />
+      )}
+
+      <Button
+        variant="contained"
+        size="small"
+        loading={isSubmitting}
+        onClick={() => void handleSubmit(onSubmit)()}
+      >
+        Liberar mesmo assim
+      </Button>
+    </Stack>
   );
 }
