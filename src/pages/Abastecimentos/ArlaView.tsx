@@ -87,8 +87,17 @@ export function ArlaView({
 
         {/* the exceptions the bot cannot write: what to do on the screen */}
         {decisao === 'excecao' && !!O_QUE_FALTA_ARLA[arla.motivo ?? ''] && (
-          <Alert severity="info">
-            <AlertTitle>Resolver na tela</AlertTitle>
+          <Alert
+            severity="info"
+            sx={{
+              '& .MuiAlert-message': {
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+              },
+            }}
+          >
+            <AlertTitle>Ajustar no sistema de viagens</AlertTitle>
             {O_QUE_FALTA_ARLA[arla.motivo ?? '']}
           </Alert>
         )}
@@ -216,7 +225,7 @@ function LiberacaoSection({
   const liberar = () =>
     executar(
       () => liberacaoArlaService.liberar({ arla, user_name: user?.name ?? '' }),
-      'ARLA liberado para o bot.',
+      'Lançamento autorizado.',
     );
 
   const liberarDeNovo = () =>
@@ -226,7 +235,7 @@ function LiberacaoSection({
           arla,
           user_name: user?.name ?? '',
         }),
-      'ARLA liberado de novo para o bot.',
+      'Lançamento autorizado de novo.',
     );
 
   // an exception: the bot writes it even so, checking again before writing
@@ -244,7 +253,7 @@ function LiberacaoSection({
               user_name: user?.name ?? '',
               origem: 'excecao',
             }),
-      'Exceção liberada para o bot.',
+      'Exceção autorizada.',
     );
 
   const botaoExcecao = podeLiberarExcecaoArla(arla, liberacao) && (
@@ -260,7 +269,7 @@ function LiberacaoSection({
         loading={isProcessing}
         onClick={() => void liberarExcecao()}
       >
-        Liberar mesmo assim
+        Autorizar lançamento
       </Button>
     </Stack>
   );
@@ -268,12 +277,12 @@ function LiberacaoSection({
   const cancelar = () =>
     executar(
       () => liberacaoArlaService.cancelar(arla.id_abaposto),
-      'Liberação cancelada.',
+      'Autorização cancelada.',
     );
 
   if (!liberacao && botaoExcecao) {
     return (
-      <PanelBase.Section title="Liberar exceção para o bot">
+      <PanelBase.Section title="Autorizar exceção">
         {botaoExcecao}
       </PanelBase.Section>
     );
@@ -281,7 +290,7 @@ function LiberacaoSection({
 
   if (!liberacao) {
     return (
-      <PanelBase.Section title="Liberar para o bot">
+      <PanelBase.Section title="Autorizar lançamento">
         <Stack sx={{ gap: 1, alignItems: 'flex-start' }}>
           <Typography sx={{ color: 'text.secondary' }}>
             O bot lança como despesa o ARLA de {descreverArla(arla)}.
@@ -292,7 +301,7 @@ function LiberacaoSection({
             loading={isProcessing}
             onClick={() => void liberar()}
           >
-            Liberar para o bot
+            Autorizar lançamento
           </Button>
         </Stack>
       </PanelBase.Section>
@@ -302,7 +311,7 @@ function LiberacaoSection({
   const status = liberacao.status as LiberacaoStatus;
 
   return (
-    <PanelBase.Section title="Liberação para o bot">
+    <PanelBase.Section title="Autorização">
       <Stack sx={{ gap: 1 }}>
         <Stack sx={{ flexDirection: 'row', gap: 1, alignItems: 'center' }}>
           <Chip color={theme.palette[LIBERACAO_COLORS[status]].main}>
@@ -315,7 +324,7 @@ function LiberacaoSection({
               loading={isProcessing}
               onClick={() => void liberarDeNovo()}
             >
-              Liberar de novo
+              Autorizar de novo
             </Button>
           )}
           {status === 'liberado' && (
@@ -326,7 +335,7 @@ function LiberacaoSection({
               loading={isProcessing}
               onClick={() => void cancelar()}
             >
-              Cancelar liberação
+              Cancelar autorização
             </Button>
           )}
         </Stack>
@@ -345,12 +354,12 @@ function LiberacaoSection({
         {botaoExcecao}
         <Stack sx={{ flexDirection: 'row', gap: 1 }}>
           <DataItem
-            label="Liberado por"
+            label="Autorizado por"
             value={liberacao.user_name}
             sx={{ flex: 1 }}
           />
           <DataItem
-            label="Liberado em"
+            label="Autorizado em"
             value={formatData(liberacao.liberado_em)}
             sx={{ flex: 1 }}
           />

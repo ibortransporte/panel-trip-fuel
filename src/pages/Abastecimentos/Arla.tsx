@@ -142,8 +142,8 @@ export function Arla({ abas }: { abas: ReactNode }) {
               {abas}
               {alertas > 0 && (
                 <Typography sx={{ color: theme.palette.error.main }}>
-                  {alertas} ARLA gravado(s) pelo bot mudaram no sistema legado.
-                  Veja em Lançados pelo bot.
+                  {alertas} ARLA gravado(s) pelo bot mudaram no sistema de
+                  viagens. Veja em Lançados.
                 </Typography>
               )}
               <SegmentedTabs
@@ -304,7 +304,7 @@ function ArlaRow({
             !liberacao &&
             !MOTIVOS_ARLA_LIBERAVEIS.includes(arla.motivo ?? '') && (
               <Chip dense color={theme.palette.info.main}>
-                Resolver na tela
+                Ajustar no sistema
               </Chip>
             )}
         </Stack>
