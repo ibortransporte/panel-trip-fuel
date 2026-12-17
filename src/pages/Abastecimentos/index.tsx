@@ -6,7 +6,7 @@ import {
   Filters,
   PanelBase,
 } from '@fluxu-labs/lib';
-import { Stack, Typography, useTheme } from '@mui/material';
+import { Stack, Tooltip, Typography, useTheme } from '@mui/material';
 import { format } from 'date-fns';
 import { ReactNode, useMemo, useState } from 'react';
 import {
@@ -15,6 +15,7 @@ import {
 } from 'src/@types/generated/types';
 import { FAIcon } from 'src/components/FAIcon';
 import { SegmentedTabs } from 'src/components/SegmentedTabs';
+import { FiltroSituacao } from './FiltroSituacao';
 import { Arla } from './Arla';
 import {
   Comparacao,
@@ -37,6 +38,9 @@ import {
   MOTIVOS_LIBERAVEIS,
   POLL_MS,
   ultimos7Dias,
+  contarVinculadosPeloBot,
+  naSituacao,
+  Situacao,
   Vinculo,
 } from './utils';
 import { VinculoView } from './VinculoView';
@@ -113,6 +117,7 @@ function Diesel({ abas }: { abas: ReactNode }) {
   const [searchString, setSearchString] = useState('');
   const [searchOrder, setSearchOrder] = useState<'asc' | 'desc'>('desc');
   const [filtro, setFiltro] = useState<Filtro>('excecoes');
+  const [situacao, setSituacao] = useState<Situacao>('todas');
 
   const contagem = useMemo(
     () =>
@@ -126,6 +131,7 @@ function Diesel({ abas }: { abas: ReactNode }) {
   );
 
   const alertas = [...liberacoes.values()].filter(gravadoComAlerta).length;
+  const vinculadosPeloBot = contarVinculadosPeloBot(liberacoes.values());
 
   const lista = useMemo(() => {
     const busca = searchString.trim().toLowerCase();
@@ -138,13 +144,16 @@ function Diesel({ abas }: { abas: ReactNode }) {
           (vinculo.nome_posto ?? '').toLowerCase().includes(busca),
       )
       .filter((vinculo) => noFiltro(vinculo, filtro, liberacoes))
+      .filter((vinculo) =>
+        naSituacao(liberacoes.get(vinculo.viagem_abastecimento_id), situacao),
+      )
       .sort((a, b) => {
         const diff =
           new Date(a.verificado_em).getTime() -
           new Date(b.verificado_em).getTime();
         return searchOrder === 'asc' ? diff : -diff;
       });
-  }, [vinculos, liberacoes, searchString, searchOrder, filtro]);
+  }, [vinculos, liberacoes, searchString, searchOrder, filtro, situacao]);
 
   // ----------------------------------------------------------------------
 
@@ -165,6 +174,22 @@ function Diesel({ abas }: { abas: ReactNode }) {
                 <Chip dense color={theme.palette.info.main}>
                   Observação
                 </Chip>
+              )}
+              {vinculadosPeloBot > 0 && (
+                <Tooltip title="Vinculados pelo bot sozinho no período">
+                  <Chip dense color={theme.palette.success.main}>
+                    <Stack
+                      sx={{
+                        flexDirection: 'row',
+                        gap: 0.5,
+                        alignItems: 'center',
+                      }}
+                    >
+                      <FAIcon icon="bot" fontSize={12} />
+                      {vinculadosPeloBot} pelo bot
+                    </Stack>
+                  </Chip>
+                </Tooltip>
               )}
               <DateRangePicker
                 range={range}
@@ -194,13 +219,19 @@ function Diesel({ abas }: { abas: ReactNode }) {
                   }),
                 )}
               />
-              <Filters.SearchAndSort
-                searchString={searchString}
-                setSearchString={setSearchString}
-                searchOrder={searchOrder}
-                setSearchOrder={setSearchOrder}
-                sx={{ p: 0, border: 'none' }}
-              />
+              <Stack
+                sx={{ flexDirection: 'row', gap: 1, alignItems: 'center' }}
+              >
+                <Filters.Search
+                  searchString={searchString}
+                  setSearchString={setSearchString}
+                />
+                <FiltroSituacao value={situacao} onChange={setSituacao} />
+                <Filters.Sort
+                  searchOrder={searchOrder}
+                  setSearchOrder={setSearchOrder}
+                />
+              </Stack>
             </Stack>
           }
         />
@@ -369,13 +400,14 @@ function noFiltro(
 ): boolean {
   const liberacao = liberacoes.get(vinculo.viagem_abastecimento_id);
   switch (filtro) {
-    // what is still for the operator, as trip_fuel.view_excecoes, unless it
-    // was released and the bot has not given up on it
+    // what is still for the operator: the exceptions (as
+    // trip_fuel.view_excecoes) not released or that the bot gave up on, and
+    // any release that ended in error or refused
     case 'excecoes':
       return (
-        vinculo.decisao === 'excecao' &&
         vinculo.comparacao === 'pendente' &&
-        (!liberacao || liberacaoEncerrada(liberacao))
+        (liberacaoEncerrada(liberacao) ||
+          (vinculo.decisao === 'excecao' && !liberacao))
       );
     case 'lancados':
       return !!liberacao && !liberacaoDeExcecao(liberacao);

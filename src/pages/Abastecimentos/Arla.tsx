@@ -6,7 +6,7 @@ import {
   Filters,
   PanelBase,
 } from '@fluxu-labs/lib';
-import { Stack, Typography, useTheme } from '@mui/material';
+import { Stack, Tooltip, Typography, useTheme } from '@mui/material';
 import { format } from 'date-fns';
 import { ReactNode, useMemo, useState } from 'react';
 import {
@@ -15,6 +15,7 @@ import {
 } from 'src/@types/generated/types';
 import { FAIcon } from 'src/components/FAIcon';
 import { SegmentedTabs } from 'src/components/SegmentedTabs';
+import { FiltroSituacao } from './FiltroSituacao';
 import { ArlaView } from './ArlaView';
 import {
   Arla as ArlaType,
@@ -37,6 +38,9 @@ import {
   MOTIVOS_ARLA_LIBERAVEIS,
   POLL_MS,
   ultimos7Dias,
+  contarVinculadosPeloBot,
+  naSituacao,
+  Situacao,
 } from './utils';
 
 // ----------------------------------------------------------------------
@@ -80,6 +84,7 @@ export function Arla({ abas }: { abas: ReactNode }) {
   const [searchString, setSearchString] = useState('');
   const [searchOrder, setSearchOrder] = useState<'asc' | 'desc'>('desc');
   const [filtro, setFiltro] = useState<Filtro>('excecoes');
+  const [situacao, setSituacao] = useState<Situacao>('todas');
 
   const contagem = useMemo(
     () =>
@@ -93,6 +98,7 @@ export function Arla({ abas }: { abas: ReactNode }) {
   );
 
   const alertas = [...liberacoes.values()].filter(gravadoComAlerta).length;
+  const vinculadosPeloBot = contarVinculadosPeloBot(liberacoes.values());
 
   const lista = useMemo(() => {
     const busca = searchString.trim().toLowerCase();
@@ -105,13 +111,14 @@ export function Arla({ abas }: { abas: ReactNode }) {
           (arla.codposto ?? '').toLowerCase().includes(busca),
       )
       .filter((arla) => noFiltro(arla, filtro, liberacoes))
+      .filter((arla) => naSituacao(liberacoes.get(arla.id_abaposto), situacao))
       .sort((a, b) => {
         const diff =
           new Date(a.data_abastecimento).getTime() -
           new Date(b.data_abastecimento).getTime();
         return searchOrder === 'asc' ? diff : -diff;
       });
-  }, [arlas, liberacoes, searchString, searchOrder, filtro]);
+  }, [arlas, liberacoes, searchString, searchOrder, filtro, situacao]);
 
   // ----------------------------------------------------------------------
 
@@ -130,6 +137,22 @@ export function Arla({ abas }: { abas: ReactNode }) {
                 <Chip dense color={theme.palette.info.main}>
                   Observação
                 </Chip>
+              )}
+              {vinculadosPeloBot > 0 && (
+                <Tooltip title="Vinculados pelo bot sozinho no período">
+                  <Chip dense color={theme.palette.success.main}>
+                    <Stack
+                      sx={{
+                        flexDirection: 'row',
+                        gap: 0.5,
+                        alignItems: 'center',
+                      }}
+                    >
+                      <FAIcon icon="bot" fontSize={12} />
+                      {vinculadosPeloBot} pelo bot
+                    </Stack>
+                  </Chip>
+                </Tooltip>
               )}
               <DateRangePicker
                 range={range}
@@ -159,13 +182,19 @@ export function Arla({ abas }: { abas: ReactNode }) {
                   }),
                 )}
               />
-              <Filters.SearchAndSort
-                searchString={searchString}
-                setSearchString={setSearchString}
-                searchOrder={searchOrder}
-                setSearchOrder={setSearchOrder}
-                sx={{ p: 0, border: 'none' }}
-              />
+              <Stack
+                sx={{ flexDirection: 'row', gap: 1, alignItems: 'center' }}
+              >
+                <Filters.Search
+                  searchString={searchString}
+                  setSearchString={setSearchString}
+                />
+                <FiltroSituacao value={situacao} onChange={setSituacao} />
+                <Filters.Sort
+                  searchOrder={searchOrder}
+                  setSearchOrder={setSearchOrder}
+                />
+              </Stack>
             </Stack>
           }
         />
@@ -329,11 +358,12 @@ function noFiltro(
 ): boolean {
   const liberacao = liberacoes.get(arla.id_abaposto);
   switch (filtro) {
-    // unless it was released and the bot has not given up on it
+    // the exceptions not released or that the bot gave up on, and any
+    // release that ended in error or refused
     case 'excecoes':
       return (
-        arla.decisao === 'excecao' &&
-        (!liberacao || liberacaoEncerrada(liberacao))
+        liberacaoEncerrada(liberacao) ||
+        (arla.decisao === 'excecao' && !liberacao)
       );
     case 'lancados':
       return !!liberacao && !liberacaoDeExcecao(liberacao);

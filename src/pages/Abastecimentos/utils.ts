@@ -40,6 +40,30 @@ export const FILTRO_LABELS: Record<Filtro, string> = {
   todos: 'Todos',
 };
 
+/** The filter button: narrows the list of the tab picked. */
+export type Situacao = 'todas' | 'erro_recusado';
+
+export const SITUACAO_LABELS: Record<Situacao, string> = {
+  todas: 'Todos',
+  erro_recusado: 'Erro ou recusado',
+};
+
+export const naSituacao = (
+  liberacao: { status: string } | undefined,
+  situacao: Situacao,
+): boolean =>
+  situacao === 'todas' ||
+  liberacao?.status === 'erro' ||
+  liberacao?.status === 'recusado';
+
+/** How many the bot linked on its own (automatic mode) in the period. */
+export const contarVinculadosPeloBot = (
+  liberacoes: Iterable<{ origem: string; status: string }>,
+): number =>
+  [...liberacoes].filter(
+    (l) => l.origem === 'automatico' && l.status === 'gravado',
+  ).length;
+
 /** trip_fuel.vinculo_liberado.origem / arla_liberado.origem */
 export type LiberacaoOrigem = 'manual' | 'automatico' | 'excecao';
 

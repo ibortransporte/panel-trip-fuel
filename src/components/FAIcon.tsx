@@ -1,5 +1,13 @@
 import { Stack, SxProps } from '@mui/material';
-import { Bot, Calendar, FileCheck, Receipt, Truck } from 'lucide-react';
+import {
+  Bot,
+  Calendar,
+  Check,
+  FileCheck,
+  Funnel,
+  Receipt,
+  Truck,
+} from 'lucide-react';
 import type { ComponentType, CSSProperties } from 'react';
 
 // ----------------------------------------------------------------------
@@ -22,6 +30,8 @@ const iconMap = {
   truck: Truck,
   bot: Bot,
   cte: FileCheck,
+  filter: Funnel,
+  check: Check,
 };
 
 export type FAIconName = keyof typeof iconMap;
