@@ -56,14 +56,6 @@ export const naSituacao = (
   liberacao?.status === 'erro' ||
   liberacao?.status === 'recusado';
 
-/** How many the bot linked on its own (automatic mode) in the period. */
-export const contarVinculadosPeloBot = (
-  liberacoes: Iterable<{ origem: string; status: string }>,
-): number =>
-  [...liberacoes].filter(
-    (l) => l.origem === 'automatico' && l.status === 'gravado',
-  ).length;
-
 /** trip_fuel.vinculo_liberado.origem / arla_liberado.origem */
 export type LiberacaoOrigem = 'manual' | 'automatico' | 'excecao';
 

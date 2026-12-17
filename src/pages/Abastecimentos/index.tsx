@@ -6,7 +6,7 @@ import {
   Filters,
   PanelBase,
 } from '@fluxu-labs/lib';
-import { Stack, Tooltip, Typography, useTheme } from '@mui/material';
+import { Stack, Typography, useTheme } from '@mui/material';
 import { format } from 'date-fns';
 import { ReactNode, useMemo, useState } from 'react';
 import {
@@ -38,7 +38,6 @@ import {
   MOTIVOS_LIBERAVEIS,
   POLL_MS,
   ultimos7Dias,
-  contarVinculadosPeloBot,
   naSituacao,
   Situacao,
   Vinculo,
@@ -131,7 +130,6 @@ function Diesel({ abas }: { abas: ReactNode }) {
   );
 
   const alertas = [...liberacoes.values()].filter(gravadoComAlerta).length;
-  const vinculadosPeloBot = contarVinculadosPeloBot(liberacoes.values());
 
   const lista = useMemo(() => {
     const busca = searchString.trim().toLowerCase();
@@ -174,22 +172,6 @@ function Diesel({ abas }: { abas: ReactNode }) {
                 <Chip dense color={theme.palette.info.main}>
                   Observação
                 </Chip>
-              )}
-              {vinculadosPeloBot > 0 && (
-                <Tooltip title="Vinculados pelo bot sozinho no período">
-                  <Chip dense color={theme.palette.success.main}>
-                    <Stack
-                      sx={{
-                        flexDirection: 'row',
-                        gap: 0.5,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <FAIcon icon="bot" fontSize={12} />
-                      {vinculadosPeloBot} pelo bot
-                    </Stack>
-                  </Chip>
-                </Tooltip>
               )}
               <DateRangePicker
                 range={range}
