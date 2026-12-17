@@ -177,8 +177,8 @@ function Diesel({ abas }: { abas: ReactNode }) {
               {abas}
               {alertas > 0 && (
                 <Typography sx={{ color: theme.palette.error.main }}>
-                  {alertas} vínculo(s) gravado(s) pelo bot mudaram no sistema
-                  legado. Veja em Lançados pelo bot.
+                  {alertas} vínculo(s) gravado(s) pelo bot mudaram no sistema de
+                  viagens. Veja em Lançados.
                 </Typography>
               )}
               <SegmentedTabs
@@ -341,7 +341,7 @@ function VinculoRow({
             comparacao === 'pendente' &&
             !MOTIVOS_LIBERAVEIS.includes(vinculo.motivo ?? '') && (
               <Chip dense color={theme.palette.info.main}>
-                Resolver na tela
+                Ajustar no sistema
               </Chip>
             )}
           {/* how the bot did, once the operator linked it */}

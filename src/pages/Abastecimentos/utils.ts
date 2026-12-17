@@ -35,8 +35,8 @@ export type Filtro = 'excecoes' | 'lancados' | 'excecoes_liberadas' | 'todos';
 
 export const FILTRO_LABELS: Record<Filtro, string> = {
   excecoes: 'Exceções',
-  lancados: 'Lançados pelo bot',
-  excecoes_liberadas: 'Exceções liberadas',
+  lancados: 'Lançados',
+  excecoes_liberadas: 'Exceções autorizadas',
   todos: 'Todos',
 };
 
@@ -124,9 +124,9 @@ export const MOTIVOS_LIBERAVEIS = [
 /** What is missing for the other exceptions: fixed on the legacy screen. */
 export const O_QUE_FALTA: Record<string, string> = {
   posto_diferente:
-    'O abastecimento foi em outro posto. Troque o posto do previsto na tela; na próxima execução o bot decide de novo.',
+    'O abastecimento foi em outro posto. Troque o posto do previsto; na próxima execução o bot decide de novo.',
   sem_odometro_previsto:
-    'O previsto está sem odômetro. Corrija o previsto ou vincule pela tela.',
+    'O previsto está sem odômetro. Corrija o previsto ou faça o vínculo por lá.',
 };
 
 /**
@@ -167,7 +167,7 @@ export type LiberacaoStatus =
   | 'desfeito';
 
 export const LIBERACAO_LABELS: Record<LiberacaoStatus, string> = {
-  liberado: 'Liberado',
+  liberado: 'Autorizado',
   gravado: 'Gravado',
   recusado: 'Recusado',
   erro: 'Erro',
@@ -244,7 +244,7 @@ export const makeLiberarExcecaoSchema = (opcoes: Opcao[]) =>
         ctx.addIssue({
           code: 'custom',
           path: ['justificativa'],
-          message: `A diferença passa de ${TOLERANCIA_LITROS} L: a tela pede justificativa`,
+          message: `A diferença passa de ${TOLERANCIA_LITROS} L: o sistema de viagens pede justificativa`,
         });
       }
     });
@@ -335,7 +335,7 @@ export const liberacaoService = {
     });
     // the bot took it in between
     if (!result.data?.delete_trip_fuel_vinculo_liberado?.affected_rows) {
-      throw new Error('O bot já processou esta liberação.');
+      throw new Error('O bot já processou esta autorização.');
     }
   },
 
@@ -396,12 +396,12 @@ export const MOTIVOS_ARLA_LIBERAVEIS = [
 
 /** What is missing for the other ARLA exceptions. */
 export const O_QUE_FALTA_ARLA: Record<string, string> = {
-  sem_odometro: 'O abastecimento está sem odômetro: lance pela tela.',
-  sem_valor: 'O abastecimento está sem valor: lance pela tela.',
+  sem_odometro: 'O abastecimento está sem odômetro. Lance o ARLA por lá.',
+  sem_valor: 'O abastecimento está sem valor. Lance o ARLA por lá.',
   sem_viagem_diesel:
-    'O bot não achou a viagem do diesel da mesma parada: lance pela tela escolhendo a viagem.',
+    'O bot não achou a viagem do diesel da mesma parada. Lance o ARLA por lá, escolhendo a viagem.',
   sem_viagem_periodo:
-    'Nenhuma viagem da placa começou antes do abastecimento: lance pela tela escolhendo a viagem.',
+    'Nenhuma viagem da placa começou antes do abastecimento. Lance o ARLA por lá, escolhendo a viagem.',
 };
 
 /** An ARLA exception the person may release to the bot (or again). */
@@ -451,7 +451,7 @@ export const liberacaoArlaService = {
     });
     // the bot took it in between
     if (!result.data?.delete_trip_fuel_arla_liberado?.affected_rows) {
-      throw new Error('O bot já processou esta liberação.');
+      throw new Error('O bot já processou esta autorização.');
     }
   },
 

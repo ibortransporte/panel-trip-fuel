@@ -135,8 +135,17 @@ export function VinculoView({
         {decisao === 'excecao' &&
           comparacao === 'pendente' &&
           !!O_QUE_FALTA[vinculo.motivo ?? ''] && (
-            <Alert severity="info">
-              <AlertTitle>Resolver na tela</AlertTitle>
+            <Alert
+              severity="info"
+              sx={{
+                '& .MuiAlert-message': {
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                },
+              }}
+            >
+              <AlertTitle>Ajustar no sistema de viagens</AlertTitle>
               {O_QUE_FALTA[vinculo.motivo ?? '']}
             </Alert>
           )}
@@ -263,7 +272,7 @@ export function VinculoView({
           </PanelBase.Section>
         )}
 
-        <PanelBase.Section title="No sistema legado">
+        <PanelBase.Section title="No sistema de viagens">
           <Stack sx={{ flexDirection: 'row', gap: 1 }}>
             <DataItem
               label="Situação do previsto"
@@ -317,7 +326,7 @@ function LiberacaoSection({
   const liberar = () =>
     executar(
       () => liberacaoService.liberar({ vinculo, user_name: user?.name ?? '' }),
-      'Vínculo liberado para o bot.',
+      'Lançamento autorizado.',
     );
 
   const liberarDeNovo = () =>
@@ -327,18 +336,18 @@ function LiberacaoSection({
           vinculo,
           user_name: user?.name ?? '',
         }),
-      'Vínculo liberado de novo para o bot.',
+      'Lançamento autorizado de novo.',
     );
 
   const cancelar = () =>
     executar(
       () => liberacaoService.cancelar(vinculo.viagem_abastecimento_id),
-      'Liberação cancelada.',
+      'Autorização cancelada.',
     );
 
   if (!liberacao && podeLiberarExcecao(vinculo, liberacao)) {
     return (
-      <PanelBase.Section title="Liberar exceção para o bot">
+      <PanelBase.Section title="Autorizar exceção">
         <LiberarExcecaoForm vinculo={vinculo} onChanged={onChanged} />
       </PanelBase.Section>
     );
@@ -346,7 +355,7 @@ function LiberacaoSection({
 
   if (!liberacao) {
     return (
-      <PanelBase.Section title="Liberar para o bot">
+      <PanelBase.Section title="Autorizar lançamento">
         <Stack sx={{ gap: 1, alignItems: 'flex-start' }}>
           <Typography sx={{ color: 'text.secondary' }}>
             O bot vincula o abastecimento de {descreverAbastecimento(vinculo)}.
@@ -357,7 +366,7 @@ function LiberacaoSection({
             loading={isProcessing}
             onClick={() => void liberar()}
           >
-            Liberar para o bot
+            Autorizar lançamento
           </Button>
         </Stack>
       </PanelBase.Section>
@@ -367,7 +376,7 @@ function LiberacaoSection({
   const status = liberacao.status as LiberacaoStatus;
 
   return (
-    <PanelBase.Section title="Liberação para o bot">
+    <PanelBase.Section title="Autorização">
       <Stack sx={{ gap: 1 }}>
         <Stack sx={{ flexDirection: 'row', gap: 1, alignItems: 'center' }}>
           <Chip color={theme.palette[LIBERACAO_COLORS[status]].main}>
@@ -380,7 +389,7 @@ function LiberacaoSection({
               loading={isProcessing}
               onClick={() => void liberarDeNovo()}
             >
-              Liberar de novo
+              Autorizar de novo
             </Button>
           )}
           {status === 'liberado' && (
@@ -391,7 +400,7 @@ function LiberacaoSection({
               loading={isProcessing}
               onClick={() => void cancelar()}
             >
-              Cancelar liberação
+              Cancelar autorização
             </Button>
           )}
         </Stack>
@@ -412,19 +421,19 @@ function LiberacaoSection({
         )}
         <Stack sx={{ flexDirection: 'row', gap: 1 }}>
           <DataItem
-            label="Liberado por"
+            label="Autorizado por"
             value={liberacao.user_name}
             sx={{ flex: 1 }}
           />
           <DataItem
-            label="Liberado em"
+            label="Autorizado em"
             value={formatData(liberacao.liberado_em)}
             sx={{ flex: 1 }}
           />
         </Stack>
         <Stack sx={{ flexDirection: 'row', gap: 1 }}>
           <DataItem
-            label="Abastecimento liberado"
+            label="Abastecimento autorizado"
             value={
               liberacao.id_abaposto === vinculo.id_abaposto
                 ? descreverAbastecimento(vinculo)
@@ -492,7 +501,7 @@ function LiberarExcecaoForm({
           : null,
         user_name: user?.name ?? '',
       });
-      toast.success('Exceção liberada para o bot.');
+      toast.success('Exceção autorizada.');
     } catch (error) {
       errorHandler({ error });
     }
@@ -514,10 +523,10 @@ function LiberarExcecaoForm({
         {opcoes.length === 1
           ? `O bot vincula o abastecimento de ${descreverOpcao(opcoes[0])}, mesmo fora da regra.`
           : 'Escolha qual abastecimento o bot vincula.'}{' '}
-        Antes de gravar ele confere de novo; se o previsto mudar, a liberação
+        Antes de gravar ele confere de novo; se o previsto mudar, a autorização
         é recusada.
         {vinculo.motivo === 'odometro_fora' &&
-          ' O odômetro dos próximos previstos da viagem é ajustado pela diferença, como a tela faz.'}
+          ' O odômetro dos próximos previstos da viagem é ajustado pela diferença, como o sistema de viagens faz.'}
       </Typography>
 
       {opcoes.length > 1 && (
@@ -536,7 +545,7 @@ function LiberarExcecaoForm({
         <RHFTextAreaInput
           control={control}
           name="justificativa"
-          label="Justificativa (vai para o previsto, como na tela)"
+          label="Justificativa (vai para o previsto, como no sistema de viagens)"
           placeholder="Ex.: lavou o tanque"
           sx={{ width: '100%' }}
         />
@@ -548,7 +557,7 @@ function LiberarExcecaoForm({
         loading={isSubmitting}
         onClick={() => void handleSubmit(onSubmit)()}
       >
-        Liberar mesmo assim
+        Autorizar lançamento
       </Button>
     </Stack>
   );
