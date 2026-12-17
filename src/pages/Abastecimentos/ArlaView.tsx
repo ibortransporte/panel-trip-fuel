@@ -5,7 +5,14 @@ import {
   Scrollable,
   toast,
 } from '@fluxu-labs/lib';
-import { Alert, Button, Stack, Typography, useTheme } from '@mui/material';
+import {
+  Alert,
+  AlertTitle,
+  Button,
+  Stack,
+  Typography,
+  useTheme,
+} from '@mui/material';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { DataItem } from 'src/components/DataItem';
@@ -24,7 +31,9 @@ import {
   liberacaoArlaService,
   LiberacaoStatus,
   MOTIVO_ARLA_LABELS,
+  O_QUE_FALTA_ARLA,
   podeLiberarArla,
+  podeLiberarExcecaoArla,
 } from './utils';
 
 // ----------------------------------------------------------------------
@@ -66,12 +75,22 @@ export function ArlaView({
       />
 
       <Scrollable sx={{ p: 1, gap: 1.5, pt: 0 }}>
-        {(!!liberacao || podeLiberarArla(arla, liberacao)) && (
+        {(!!liberacao ||
+          podeLiberarArla(arla, liberacao) ||
+          podeLiberarExcecaoArla(arla, liberacao)) && (
           <LiberacaoSection
             arla={arla}
             liberacao={liberacao}
             onChanged={onChanged}
           />
+        )}
+
+        {/* the exceptions the bot cannot write: what to do on the screen */}
+        {decisao === 'excecao' && !!O_QUE_FALTA_ARLA[arla.motivo ?? ''] && (
+          <Alert severity="info">
+            <AlertTitle>Resolver na tela</AlertTitle>
+            {O_QUE_FALTA_ARLA[arla.motivo ?? '']}
+          </Alert>
         )}
 
         <PanelBase.Section title="Decisão do bot">
@@ -210,11 +229,55 @@ function LiberacaoSection({
       'ARLA liberado de novo para o bot.',
     );
 
+  // an exception: the bot writes it even so, checking again before writing
+  const liberarExcecao = () =>
+    executar(
+      () =>
+        liberacao
+          ? liberacaoArlaService.liberarDeNovo({
+              arla,
+              user_name: user?.name ?? '',
+              origem: 'excecao',
+            })
+          : liberacaoArlaService.liberar({
+              arla,
+              user_name: user?.name ?? '',
+              origem: 'excecao',
+            }),
+      'Exceção liberada para o bot.',
+    );
+
+  const botaoExcecao = podeLiberarExcecaoArla(arla, liberacao) && (
+    <Stack sx={{ gap: 1, alignItems: 'flex-start' }}>
+      <Typography sx={{ color: 'text.secondary' }}>
+        O bot lança como despesa o ARLA de {descreverArla(arla)} na viagem{' '}
+        {arla.numviag}, mesmo fora da regra. Antes de gravar ele confere de
+        novo.
+      </Typography>
+      <Button
+        variant="contained"
+        size="small"
+        loading={isProcessing}
+        onClick={() => void liberarExcecao()}
+      >
+        Liberar mesmo assim
+      </Button>
+    </Stack>
+  );
+
   const cancelar = () =>
     executar(
       () => liberacaoArlaService.cancelar(arla.id_abaposto),
       'Liberação cancelada.',
     );
+
+  if (!liberacao && botaoExcecao) {
+    return (
+      <PanelBase.Section title="Liberar exceção para o bot">
+        {botaoExcecao}
+      </PanelBase.Section>
+    );
+  }
 
   if (!liberacao) {
     return (
@@ -278,6 +341,8 @@ function LiberacaoSection({
             {liberacao.erro}
           </Alert>
         )}
+        {/* ended without writing: the exception can be released again */}
+        {botaoExcecao}
         <Stack sx={{ flexDirection: 'row', gap: 1 }}>
           <DataItem
             label="Liberado por"

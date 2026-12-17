@@ -30,9 +30,11 @@ import {
   LIBERACAO_LABELS,
   LiberacaoArla,
   LiberacaoStatus,
+  liberacaoDeExcecao,
+  liberacaoEncerrada,
   MODO_OBSERVACAO,
   MOTIVO_ARLA_LABELS,
-  podeLiberarArla,
+  MOTIVOS_ARLA_LIBERAVEIS,
   POLL_MS,
   ultimos7Dias,
 } from './utils';
@@ -77,7 +79,7 @@ export function Arla({ abas }: { abas: ReactNode }) {
 
   const [searchString, setSearchString] = useState('');
   const [searchOrder, setSearchOrder] = useState<'asc' | 'desc'>('desc');
-  const [filtro, setFiltro] = useState<Filtro>('para_liberar');
+  const [filtro, setFiltro] = useState<Filtro>('excecoes');
 
   const contagem = useMemo(
     () =>
@@ -141,7 +143,7 @@ export function Arla({ abas }: { abas: ReactNode }) {
               {alertas > 0 && (
                 <Typography sx={{ color: theme.palette.error.main }}>
                   {alertas} ARLA gravado(s) pelo bot mudaram no sistema legado.
-                  Veja em Liberados.
+                  Veja em Lançados pelo bot.
                 </Typography>
               )}
               <SegmentedTabs
@@ -298,6 +300,13 @@ function ArlaRow({
               {DECISAO_LABELS[decisao]}
             </Chip>
           )}
+          {decisao === 'excecao' &&
+            !liberacao &&
+            !MOTIVOS_ARLA_LIBERAVEIS.includes(arla.motivo ?? '') && (
+              <Chip dense color={theme.palette.info.main}>
+                Resolver na tela
+              </Chip>
+            )}
         </Stack>
       </Stack>
 
@@ -320,12 +329,16 @@ function noFiltro(
 ): boolean {
   const liberacao = liberacoes.get(arla.id_abaposto);
   switch (filtro) {
-    case 'para_liberar':
-      return podeLiberarArla(arla, liberacao);
+    // unless it was released and the bot has not given up on it
     case 'excecoes':
-      return arla.decisao === 'excecao';
-    case 'liberados':
-      return !!liberacao;
+      return (
+        arla.decisao === 'excecao' &&
+        (!liberacao || liberacaoEncerrada(liberacao))
+      );
+    case 'lancados':
+      return !!liberacao && !liberacaoDeExcecao(liberacao);
+    case 'excecoes_liberadas':
+      return liberacaoDeExcecao(liberacao);
     case 'todos':
       return true;
   }
