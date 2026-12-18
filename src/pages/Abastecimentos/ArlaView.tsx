@@ -33,7 +33,6 @@ import {
   MOTIVO_ARLA_LABELS,
   O_QUE_FALTA_ARLA,
   podeLiberarArla,
-  podeLiberarExcecaoArla,
 } from './utils';
 
 // ----------------------------------------------------------------------
@@ -75,9 +74,7 @@ export function ArlaView({
       />
 
       <Scrollable sx={{ p: 1, gap: 1.5, pt: 0 }}>
-        {(!!liberacao ||
-          podeLiberarArla(arla, liberacao) ||
-          podeLiberarExcecaoArla(arla, liberacao)) && (
+        {(!!liberacao || podeLiberarArla(arla, liberacao)) && (
           <LiberacaoSection
             arla={arla}
             liberacao={liberacao}
@@ -238,55 +235,11 @@ function LiberacaoSection({
       'Lançamento autorizado de novo.',
     );
 
-  // an exception: the bot writes it even so, checking again before writing
-  const liberarExcecao = () =>
-    executar(
-      () =>
-        liberacao
-          ? liberacaoArlaService.liberarDeNovo({
-              arla,
-              user_name: user?.name ?? '',
-              origem: 'excecao',
-            })
-          : liberacaoArlaService.liberar({
-              arla,
-              user_name: user?.name ?? '',
-              origem: 'excecao',
-            }),
-      'Exceção autorizada.',
-    );
-
-  const botaoExcecao = podeLiberarExcecaoArla(arla, liberacao) && (
-    <Stack sx={{ gap: 1, alignItems: 'flex-start' }}>
-      <Typography sx={{ color: 'text.secondary' }}>
-        O bot lança como despesa o ARLA de {descreverArla(arla)} na viagem{' '}
-        {arla.numviag}, mesmo fora da regra. Antes de gravar ele confere de
-        novo.
-      </Typography>
-      <Button
-        variant="contained"
-        size="small"
-        loading={isProcessing}
-        onClick={() => void liberarExcecao()}
-      >
-        Autorizar lançamento
-      </Button>
-    </Stack>
-  );
-
   const cancelar = () =>
     executar(
       () => liberacaoArlaService.cancelar(arla.id_abaposto),
       'Autorização cancelada.',
     );
-
-  if (!liberacao && botaoExcecao) {
-    return (
-      <PanelBase.Section title="Autorizar exceção">
-        {botaoExcecao}
-      </PanelBase.Section>
-    );
-  }
 
   if (!liberacao) {
     return (
@@ -350,8 +303,6 @@ function LiberacaoSection({
             {liberacao.erro}
           </Alert>
         )}
-        {/* ended without writing: the exception can be released again */}
-        {botaoExcecao}
         <Stack sx={{ flexDirection: 'row', gap: 1 }}>
           <DataItem
             label="Autorizado por"

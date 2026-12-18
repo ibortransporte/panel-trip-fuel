@@ -35,7 +35,6 @@ import {
   liberacaoEncerrada,
   MODO_OBSERVACAO,
   MOTIVO_ARLA_LABELS,
-  MOTIVOS_ARLA_LIBERAVEIS,
   POLL_MS,
   ultimos7Dias,
   naSituacao,
@@ -311,13 +310,11 @@ function ArlaRow({
               {DECISAO_LABELS[decisao]}
             </Chip>
           )}
-          {decisao === 'excecao' &&
-            !liberacao &&
-            !MOTIVOS_ARLA_LIBERAVEIS.includes(arla.motivo ?? '') && (
-              <Chip dense color={theme.palette.info.main}>
-                Ajustar no sistema
-              </Chip>
-            )}
+          {decisao === 'excecao' && !liberacao && (
+            <Chip dense color={theme.palette.info.main}>
+              Ajustar no sistema
+            </Chip>
+          )}
         </Stack>
       </Stack>
 

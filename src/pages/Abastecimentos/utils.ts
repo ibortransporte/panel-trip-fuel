@@ -390,8 +390,9 @@ export const MOTIVO_ARLA_LABELS: Record<string, string> = {
   sem_viagem_diesel:
     'O diesel da mesma parada está vinculado, mas a viagem dele não foi encontrada',
   sem_viagem_periodo: 'Nenhuma viagem da placa começou antes do abastecimento',
+  // regras anteriores do bot (a última saiu em 17/12/2026); ficam só no
+  // histórico dos ARLA já lançados
   litros_acima: 'ARLA acima de 100 L: conferir',
-  // regra anterior do bot; some das pendentes na primeira execução nova
   sem_diesel_mesma_parada: 'Nenhum diesel com o mesmo odômetro',
   odometro_menor: 'Odômetro menor que o do último abastecimento vinculado',
   varios_arla: 'Mais de um ARLA no mesmo odômetro (venda duplicada?)',
@@ -400,17 +401,10 @@ export const MOTIVO_ARLA_LABELS: Record<string, string> = {
 };
 
 /**
- * The ARLA exceptions someone may release to the bot, as
- * MOTIVOS_ARLA_LIBERAVEIS in frota-automacao-api/src/services/arla/gravacao.ts:
- * the bot only reaches them once the ARLA has a trip, odometer and value.
+ * What is missing for each ARLA exception. None can be released to the bot:
+ * ARLA has no rule beyond the right trip (17/12/2026), so an exception is
+ * always missing data or trip.
  */
-export const MOTIVOS_ARLA_LIBERAVEIS = [
-  'varios_arla',
-  'litros_acima',
-  'odometro_menor',
-];
-
-/** What is missing for the other ARLA exceptions. */
 export const O_QUE_FALTA_ARLA: Record<string, string> = {
   sem_odometro: 'O abastecimento está sem odômetro. Lance o ARLA por lá.',
   sem_valor: 'O abastecimento está sem valor. Lance o ARLA por lá.',
@@ -419,15 +413,6 @@ export const O_QUE_FALTA_ARLA: Record<string, string> = {
   sem_viagem_periodo:
     'Nenhuma viagem da placa começou antes do abastecimento. Lance o ARLA por lá, escolhendo a viagem.',
 };
-
-/** An ARLA exception the person may release to the bot (or again). */
-export const podeLiberarExcecaoArla = (
-  arla: Arla,
-  liberacao: LiberacaoArla | undefined,
-): boolean =>
-  (!liberacao || liberacaoEncerrada(liberacao)) &&
-  arla.decisao === 'excecao' &&
-  MOTIVOS_ARLA_LIBERAVEIS.includes(arla.motivo ?? '');
 
 /** An ARLA the bot would write and nobody released yet (or again). */
 export const podeLiberarArla = (
